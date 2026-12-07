@@ -53,6 +53,45 @@ for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
 }
 // A few trees along the outskirts.
 for(let i=0;i<65;i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
+// AMRITSAR AIRPORT-inspired starter hub (fictional, low-poly placeholder).
+const airport=new THREE.Group();scene.add(airport);airport.position.set(220,0,0);
+const apronMat=mat(0x626c70),terminalMat=mat(0xd9d7cb),terminalGlass=mat(0x31566a,.25,.25),roofMat=mat(0x65727b),runwayMat=mat(0x30363b),markMat=mat(0xf2f0df);
+box(airport,190,.12,68,0,.02,18,apronMat);
+box(airport,168,.08,22,0,.03,55,runwayMat);
+for(let x=-78;x<=78;x+=16){box(airport,7,.025,.35,x,.09,55,markMat);}
+box(airport,2,.03,12,-80,.09,55,markMat);box(airport,2,.03,12,80,.09,55,markMat);
+box(airport,68,8,15,0,4,-25,terminalMat);
+box(airport,72,.8,18,0,8.3,-25,roofMat);
+box(airport,52,3,.18,0,4,-17.4,terminalGlass);
+for(let x=-24;x<=24;x+=8)box(airport,.22,3,.22,x,4,-17.25,roofMat);
+box(airport,20,2,3,-24,5,-14,roofMat);
+box(airport,18,.5,2,-24,6.3,-12.8,terminalMat);
+// Terminal entrance canopy and glass doors.
+box(airport,18,.45,5,0,2.5,-13,roofMat);
+for(let x=-6;x<=6;x+=4)box(airport,2.2,2.5,.16,x,1.3,-17.1,terminalGlass);
+// Control tower
+box(airport,5,15,5,37,7.5,-30,terminalMat);
+box(airport,7,2.2,7,37,16,-30,terminalGlass);
+box(airport,8,.45,8,37,17.3,-30,roofMat);
+// Parked passenger jet: simple original game model.
+const plane=new THREE.Group();airport.add(plane);plane.position.set(8,2.2,27);plane.rotation.y=Math.PI/2;
+const fuselage=mat(0xe9edf0,.38,.18),wingMat=mat(0xcbd5dc,.4,.22),engineMat=mat(0x394653,.5,.25);
+box(plane,3.1,2.5,30,0,0,0,fuselage);
+box(plane,34,.35,5,0,-.45,1,wingMat);
+box(plane,12,.28,3,0,.15,-12,wingMat);
+box(plane,13,.25,4,0,-.1,12,wingMat);
+for(const side of [-1,1]){
+ const engine=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,3,12),engineMat);engine.rotation.z=Math.PI/2;engine.position.set(side*7,-1,-1);plane.add(engine);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*2,-1.8,7);plane.add(wheel);
+}
+box(plane,1.1,2,3,0,.1,-15,wingMat);
+box(plane,4,.25,5,0,-.2,-14,wingMat);
+// Airfield lights and a prominent welcome sign.
+for(let x=-82;x<=82;x+=18){box(airport,.22,1.4,.22,x,.7,43,mat(0xd8e8ed));}
+box(airport,18,3,.6,0,3,-42,policeDark);
+box(airport,17,2.4,.12,0,3,-41.65,mat(0x176a8b));
+const airportSpawn=new THREE.Vector3(220,0,16);
+
 // VORTEX R9: original low-slung red supercar, inspired by the concept artwork.
 const car=new THREE.Group();scene.add(car);
 const paint=mat(0xc90820,.2,.72),darkPaint=mat(0x171c24,.32,.55),glass=mat(0x071725,.12,.45),rubber=mat(0x090b10,.98),chrome=mat(0xb5c4d2,.22,.85),lamp=mat(0xdff7ff,.16,.35);
@@ -134,7 +173,7 @@ const barrierMat=mat(0xf0c33c,.55),barrierDark=mat(0x202b35);
 for(let i=0;i<3;i++){const b=box(roadblock,2.5,.55,.35,(i-1)*2.5,.75,0,barrierMat);b.rotation.y=(i-1)*-.12;box(roadblock, .18,.9,.18,(i-1)*2.5,.45,.1,barrierDark);}
 function updateRoadblock(){roadblock.visible=wantedLevel>=3;if(roadblock.visible){const t=onFoot?player:car;roadblock.position.set(t.position.x+18,0,t.position.z+13);roadblock.rotation.y=Math.atan2(t.position.x-roadblock.position.x,t.position.z-roadblock.position.z);}}
 function arrestPlayer(){if(jailed||arrestCooldown>0)return;jailed=true;jailRemaining=8;velocity=0;jumpVelocity=0;player.visible=false;car.visible=false;police.visible=false;roadblock.visible=false;jailUI.style.display='flex';jailTimer.textContent='8';}
-function finishJail(){jailed=false;jailUI.style.display='none';setWanted(0);onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;heading=0;player.position.set(2,0,14);interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9';arrestCooldown=4;}
+function finishJail(){jailed=false;jailUI.style.display='none';setWanted(0);onFoot=false;player.visible=false;car.visible=true;car.position.copy(airportSpawn);car.rotation.y=0;heading=0;player.position.set(airportSpawn.x+2,0,airportSpawn.z);interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9';arrestCooldown=4;}
 function setWanted(level){wantedLevel=level;police.visible=level>0&&!jailed;updateRoadblock();document.getElementById('wanted').textContent='WANTED: '+level;document.getElementById('wantedStars').textContent='★'.repeat(level)+'☆'.repeat(3-level);if(level>0){const target=onFoot?player:car;police.position.set(target.position.x+32,0,target.position.z+26);}}
 document.getElementById('wanted').onclick=()=>setWanted(wantedLevel>=3?0:wantedLevel+1);
 
