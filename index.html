@@ -89,6 +89,31 @@ box(player,.22,.76,.25,-.19,.52,0,pants);box(player,.22,.76,.25,.19,.52,0,pants)
 box(player,.28,.14,.38,-.19,.08,-.04,shoes);box(player,.28,.14,.38,.19,.08,-.04,shoes);
 box(player,.2,.78,.22,-.49,1.38,0,shirt);box(player,.2,.78,.22,.49,1.38,0,shirt);
 player.position.set(2,0,14);player.visible=false;
+
+// Lightweight ambient pedestrians and traffic (procedural, not real-world AI).
+const npcGroup=new THREE.Group();scene.add(npcGroup);
+const npcMats=[mat(0xd2a16f),mat(0x3978a8),mat(0x9b493d),mat(0x47734e),mat(0x6d568f)];
+const pedestrians=[];
+for(let i=0;i<10;i++){
+ const p=new THREE.Group(),cloth=npcMats[i%npcMats.length],skinNpc=skin;
+ box(p,.42,.62,.28,0,1.05,0,cloth);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),skinNpc);h.position.y=1.52;p.add(h);
+ box(p,.15,.58,.16,-.12,.38,0,pants);box(p,.15,.58,.16,.12,.38,0,pants);
+ p.position.set((i%5)*15-30,0,(Math.floor(i/5))*24-12);npcGroup.add(p);
+ pedestrians.push({mesh:p,phase:i*.9,originX:p.position.x,originZ:p.position.z});
+}
+const trafficGroup=new THREE.Group();scene.add(trafficGroup);const traffic=[];
+function makeTraffic(color,x,z,axis,dir){
+ const g=new THREE.Group(),bodyMat=mat(color,.38,.18);
+ box(g,1.55,.48,3.1,0,.58,0,bodyMat);box(g,1.35,.5,1.35,0,1.02,-.15,glass);
+ for(const side of [-1,1])for(const wz of [-.95,.95]){
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.18,10),rubber);wh.rotation.z=Math.PI/2;wh.position.set(side*.79,.34,wz);g.add(wh);
+ }
+ g.position.set(x,0,z);trafficGroup.add(g);traffic.push({mesh:g,axis,dir,speed:5+traffic.length*1.3});
+}
+makeTraffic(0x2879bd,-145,-64,'x',1);makeTraffic(0xe0bd36,115,64,'x',-1);
+makeTraffic(0x3b9a69,-64,145,'z',-1);makeTraffic(0xb64b45,64,-135,'z',1);
+
 function jump(){if(onFoot&&player.position.y<=groundY+.015){jumpVelocity=7.2}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 
@@ -106,6 +131,8 @@ const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);const steer=(keys.left?1:0)-(keys.right?1:0);
  if(!onFoot){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else{walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
+ for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
+ for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
  const focus=onFoot?player:car;const angle=onFoot?playerHeading:heading;const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const target=focus.position.clone().add(new THREE.Vector3(0,onFoot?1.4:2,0));const desired=focus.position.clone().addScaledVector(forward,onFoot?-6:-10).add(new THREE.Vector3(0,onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  speedEl.textContent=Math.round(Math.abs(velocity)*3.6).toString();drawMap();renderer.render(scene,camera)}
 frame();
