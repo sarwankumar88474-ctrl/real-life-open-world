@@ -17,7 +17,7 @@
 <div id="jail"><div class="panel"><h2>ARRESTED</h2><p>You were caught by the Punjab City Police in this fictional game. Serve your short sentence, then return to the Amritsar Airport starting area.</p><strong id="jailTimer">8</strong><p>SECONDS REMAINING</p></div></div>\n<div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>AMRITSAR DISTRICT • EARLY WEB BUILD</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="panel" id="districtDisplay" style="position:absolute;left:12px;top:230px;padding:7px 10px;font-size:10px;color:#bfe9ff">DISTRICT: AMRITSAR</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -323,8 +323,28 @@ let night=false;
 document.getElementById('time').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x8db8d0);scene.fog.color.set(night?0x101b35:0x8db8d0);sun.intensity=night?.22:2.1;sun.color.set(night?0x8ba8ff:0xffe2b5);document.getElementById('time').textContent='TIME: '+(night?'NIGHT':'DAY')};
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
+
+// Dynamic weather: lightweight rain particle system, optimized for mobile.
+let rainyWeather=false;
+const rainCount=420;
+const rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*150;rainPositions[i*3+1]=Math.random()*65;rainPositions[i*3+2]=(Math.random()-.5)*150;}
+const rainGeometry=new THREE.BufferGeometry();
+rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rainMaterial=new THREE.PointsMaterial({color:0xb9d9f2,size:.16,transparent:true,opacity:.72,depthWrite:false});
+const rainPoints=new THREE.Points(rainGeometry,rainMaterial);rainPoints.visible=false;scene.add(rainPoints);
+document.getElementById('weatherAction').onclick=()=>{
+ rainyWeather=!rainyWeather;rainPoints.visible=rainyWeather;
+ scene.fog.near=rainyWeather?35:110;scene.fog.far=rainyWeather?190:330;
+ scene.fog.color.set(rainyWeather?0x536777:(night?0x101b35:0x8db8d0));
+ scene.background.set(rainyWeather?0x536777:(night?0x101b35:0x8db8d0));
+ document.getElementById('weatherAction').textContent='WEATHER: '+(rainyWeather?'RAIN':'CLEAR');
+ airportNotice(rainyWeather?'RAIN STARTED':'WEATHER CLEAR',rainyWeather?'Rain is falling across the city.':'The rain has stopped.');
+};
+
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
+function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);
+ if(rainyWeather){const actor=onFoot?player:car;for(let i=0;i<rainCount;i++){const j=i*3;rainPositions[j]+=actor.position.x-rainPoints.position.x;rainPositions[j+1]-=34*dt;rainPositions[j+2]+=actor.position.z-rainPoints.position.z;if(rainPositions[j+1]<0){rainPositions[j]=(Math.random()-.5)*150;rainPositions[j+1]=55+Math.random()*15;rainPositions[j+2]=(Math.random()-.5)*150;}}rainPoints.position.x=actor.position.x;rainPoints.position.z=actor.position.z;rainGeometry.attributes.position.needsUpdate=true;}if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
  if(flightMode){
   if(keys.gas)flightSpeed=Math.min(85,flightSpeed+18*dt);else if(keys.brake)flightSpeed=Math.max(0,flightSpeed-24*dt);else flightSpeed=Math.max(0,flightSpeed-2*dt);
   flightHeading+=steer*dt*(flightSpeed>8?0.65:0.25);
