@@ -13,6 +13,31 @@
 
 /* Original 80s neon-coast visual direction */
 body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,#301b43d9);border:1px solid #ff8acb66;box-shadow:0 5px 24px #08051b88,0 0 12px #ff54bd22;backdrop-filter:blur(9px)}.brand strong{color:#ff83c9;text-shadow:0 0 12px #ff45ae}.brand small,.stats small{color:#ffd6ee}.ui-btn{background:linear-gradient(135deg,#39204fef,#172c55ef);border-color:#ff8acb88;color:#fff0fa}.ui-btn:nth-child(1),.ui-btn:nth-child(2){border-color:#ff71c5}.ui-btn:nth-child(3),.ui-btn:nth-child(4){border-color:#55dff4}.control{background:linear-gradient(145deg,#43235be8,#172e57ee);border-color:#ff9bd477;box-shadow:0 4px 18px #08051b99,0 0 10px #ff4fb733}.control.gas{background:linear-gradient(145deg,#087f91,#075b78)}.control.brake{background:linear-gradient(145deg,#a63864,#6b234c)}.control.sprint{background:linear-gradient(145deg,#c04b8d,#733064)}.control.sprint.is-on{background:linear-gradient(145deg,#1aa879,#08654f)!important}#minimap{border-color:#ff8acb;background:#17152be8}#airportMsg strong{color:#ff9bd7}
+
+/* Landscape arcade HUD and thumb-friendly neon controls */
+.controls{bottom:max(12px,env(safe-area-inset-bottom));padding:0 max(18px,env(safe-area-inset-left));align-items:end}
+.steer,.pedals{gap:10px;align-items:end;padding:8px 10px;border:1px solid #ff8acb66;border-radius:20px;background:#17152be8;box-shadow:0 8px 24px #08051b99}
+.control{width:clamp(50px,8vh,72px);height:clamp(50px,8vh,72px);border-radius:50%;border:2px solid #ff9bd4aa;font-size:21px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.control:active{filter:brightness(1.5);transform:scale(.94)}
+.control.gas{width:clamp(64px,10vh,88px);height:clamp(64px,10vh,88px);border-radius:22px;border:2px solid #79f5ed;background:linear-gradient(145deg,#08a9a1,#075a78);font-size:13px;box-shadow:0 0 20px #1be8d455}
+.control.brake{border-radius:18px;border-color:#ff8b9d;background:linear-gradient(145deg,#bd3e67,#6c234e)}
+.control.jump{border-radius:18px;border-color:#c3a2ff;background:linear-gradient(145deg,#7954c7,#382b78)}
+.control.sprint{border-radius:18px;border-color:#ffc1e5;background:linear-gradient(145deg,#c04b8d,#733064)}
+.actions{grid-template-columns:repeat(5,max-content);gap:5px;top:86px}
+.ui-btn{min-height:32px;padding:7px 9px;font-size:10px}
+#fullscreenAction{border-color:#75edff;color:#9af4ff}
+#minimap{width:100px;height:100px}
+@media(orientation:landscape) and (max-height:520px){
+.controls{bottom:max(5px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}
+.steer,.pedals{gap:6px;padding:5px 7px;border-radius:15px}
+.control{width:clamp(43px,10vh,57px);height:clamp(43px,10vh,57px);font-size:18px}
+.control.gas{width:clamp(54px,12vh,70px);height:clamp(54px,12vh,70px);font-size:11px}
+.control.brake,.control.jump,.control.sprint{font-size:9px}
+.actions{top:58px;grid-template-columns:repeat(5,max-content);max-width:75vw}
+.ui-btn{min-height:27px;padding:5px 6px;font-size:8px}
+#minimap{width:76px;height:76px;top:64px}
+}
+@media(orientation:portrait) and (max-width:900px){.controls,.actions{display:none}}
 </style>
 </head>
 <body>
@@ -21,7 +46,7 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 <div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>SUNSET DISTRICT • NEON COAST EDITION</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="panel" id="districtDisplay" style="position:absolute;left:12px;top:230px;padding:7px 10px;font-size:10px;color:#bfe9ff">DISTRICT: AMRITSAR</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -224,7 +249,7 @@ for(const child of car.children){child.castShadow=true;child.receiveShadow=true;
 car.position.set(0,0,14);
 const keys={gas:false,brake:false,left:false,right:false,sprint:false};const active=new Set();
 // Ask Android browsers for fullscreen landscape after a direct player tap; rotation remains user-controlled if unsupported.
-document.getElementById('landscapeStart').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){/* Browser may require manual rotation; the prompt explains it. */}});
+async function enterLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){airportNotice('LANDSCAPE MODE','Rotate your phone sideways. Fullscreen may be restricted by your browser.');}}document.getElementById('landscapeStart').addEventListener('click',enterLandscape);document.getElementById('fullscreenAction').addEventListener('click',async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}else await enterLandscape()});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenAction').textContent=document.fullscreenElement?'⤢ EXIT FULL':'⛶ FULLSCREEN'});
 function releaseControls(){for(const k of Object.keys(keys))keys[k]=false;runButton.classList.remove('is-on');runButton.setAttribute('aria-pressed','false');runButton.textContent='RUN';}
 addEventListener('blur',releaseControls);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControls()});
 document.querySelectorAll('[data-control]:not([data-control="sprint"])').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();keys[k]=true;el.setPointerCapture?.(e.pointerId)};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)});
