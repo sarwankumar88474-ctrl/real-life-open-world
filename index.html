@@ -201,7 +201,7 @@ function setWanted(level){wantedLevel=level;police.visible=level>0&&!jailed;upda
 document.getElementById('wanted').onclick=()=>setWanted(wantedLevel>=3?0:wantedLevel+1);
 
 
-function jump(){if(onFoot&&player.position.y<=groundY+.015){jumpVelocity=7.2}}
+function jump(){if(flightMode){flightPitch=Math.min(.45,flightPitch+.12);return}if(onFoot&&player.position.y<=groundY+.015){jumpVelocity=7.2}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 
 const interact=document.getElementById('interact');
@@ -210,21 +210,30 @@ interact.onclick=toggleVehicle;
 
 // Simple proximity-based airport check-in and boarding interaction.
 let checkedIn=false;
+let flightMode=false,flightSpeed=0,flightAltitude=0,flightHeading=0,flightPitch=0;
+const flightHud=document.createElement('div');flightHud.className='panel';flightHud.style.cssText='position:fixed;left:50%;top:62px;transform:translateX(-50%);display:none;z-index:7;text-align:center;font-size:12px;pointer-events:none';flightHud.innerHTML='<b>FLIGHT MODE</b><div id="flightReadout">SPEED 0 • ALT 0</div>';document.body.appendChild(flightHud);
+const flightReadout=flightHud.querySelector('#flightReadout');
 const airportAction=document.getElementById('airportAction');
 const airportMsg=document.getElementById('airportMsg'),airportTitle=document.getElementById('airportTitle'),airportText=document.getElementById('airportText');
 let airportMessageUntil=0;
 function airportNotice(title,message){airportTitle.textContent=title;airportText.textContent=message;airportMsg.style.display='block';airportMessageUntil=performance.now()+4200;}
 airportAction.onclick=()=>{
+ if(flightMode){
+  if(flightAltitude>2.5){airportNotice('DESCEND TO LAND','Reduce altitude with BRAKE before landing.');return;}
+  flightMode=false;flightSpeed=0;flightAltitude=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;car.position.copy(airportSpawn);onFoot=false;player.visible=false;flightHud.style.display='none';airportAction.textContent='AIRPORT';airportNotice('FLIGHT COMPLETE','Aircraft parked. You are back at the airport.');return;
+ }
  const actor=onFoot?player:car;
- const dx=actor.position.x-220,dz=actor.position.z;
- const d=Math.hypot(dx,dz);
- if(d<42&&Math.abs(dz+6)<19){
-  if(!checkedIn){checkedIn=true;airportAction.textContent='BOARD FLIGHT';airportNotice('CHECK-IN COMPLETE','Your fictional boarding pass is ready. Proceed to the aircraft on the apron.');}
-  else airportNotice('BOARDING PASS READY','Proceed to the passenger aircraft. Aircraft operation is not implemented yet.');
- }else if(Math.hypot(actor.position.x-228,actor.position.z-27)<28&&checkedIn){
-  airportNotice('GATE OPEN','You have reached the aircraft boarding area. Flight simulation is coming in a future update.');
- }else if(d<100){airportNotice('AMRITSAR AIRPORT','Visit the check-in desks near the terminal entrance, then return to the aircraft.');}
- else airportNotice('AIRPORT TOO FAR','Drive or walk to the airport area marked east of the town.');
+ const dDesk=Math.hypot(actor.position.x-220,actor.position.z+2);
+ const dPlane=Math.hypot(actor.position.x-228,actor.position.z-27);
+ if(dPlane<18&&checkedIn){
+  flightMode=true;car.visible=false;player.visible=false;onFoot=false;flightSpeed=0;flightAltitude=0;flightHeading=0;flightPitch=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);flightHud.style.display='block';airportAction.textContent='LAND / EXIT';airportNotice('WELCOME ABOARD','Use GAS to accelerate, LEFT and RIGHT to steer, and JUMP to climb. BRAKE slows and descends.');return;
+ }
+ if(dDesk<34){
+  if(!checkedIn){checkedIn=true;airportAction.textContent='AIRPORT';airportNotice('CHECK-IN COMPLETE','Your fictional boarding pass is ready. Go to the parked passenger aircraft.');}
+  else airportNotice('CHECK-IN COMPLETE','Your boarding pass is ready. Find the passenger aircraft on the apron.');
+ }else if(Math.hypot(actor.position.x-228,actor.position.z-27)<38&&checkedIn){
+  airportNotice('BOARDING AREA','Move closer to the aircraft to board.');
+ }else airportNotice('AMRITSAR AIRPORT','Visit the terminal check-in desks, then go to the aircraft.');
 };
 function reset(){setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 document.getElementById('reset').onclick=reset;
@@ -235,13 +244,27 @@ const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('
 function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
+ if(flightMode){
+  if(keys.gas)flightSpeed=Math.min(85,flightSpeed+18*dt);else if(keys.brake)flightSpeed=Math.max(0,flightSpeed-24*dt);else flightSpeed=Math.max(0,flightSpeed-2*dt);
+  flightHeading+=steer*dt*(flightSpeed>8?0.65:0.25);
+  if(keys.gas&&flightSpeed>32)flightPitch=Math.min(.42,flightPitch+dt*.28);
+  if(keys.brake)flightPitch=Math.max(-.25,flightPitch-dt*.35);
+  flightAltitude=Math.max(0,Math.min(65,flightAltitude+Math.sin(flightPitch)*flightSpeed*dt*.22));
+  if(flightSpeed<8)flightPitch*=.98;
+  plane.position.x-=Math.cos(flightHeading)*flightSpeed*dt*.12;
+  plane.position.z-=Math.sin(flightHeading)*flightSpeed*dt*.12;
+  plane.position.y=2.2+flightAltitude;
+  plane.rotation.set(-flightPitch,Math.PI/2+flightHeading,0);
+  flightReadout.textContent='SPEED '+Math.round(flightSpeed)+' • ALT '+Math.round(flightAltitude)+' • GAS TO FLY';
+  if(flightAltitude<=.1&&flightSpeed<4){flightPitch=0;plane.position.y=2.2;}
+ }
  if(!onFoot){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else{walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
  for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
  for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
- const focus=onFoot?player:car;const angle=onFoot?playerHeading:heading;const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const target=focus.position.clone().add(new THREE.Vector3(0,onFoot?1.4:2,0));const desired=focus.position.clone().addScaledVector(forward,onFoot?-6:-10).add(new THREE.Vector3(0,onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
- speedEl.textContent=Math.round(Math.abs(velocity)*3.6).toString();drawMap();renderer.render(scene,camera)}
+ const focus=flightMode?plane:(onFoot?player:car);const angle=flightMode?Math.PI/2+flightHeading:(onFoot?playerHeading:heading);const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const focusWorld=flightMode?plane.getWorldPosition(new THREE.Vector3()):focus.position;const target=focusWorld.clone().add(new THREE.Vector3(0,flightMode?2:onFoot?1.4:2,0));const desired=focusWorld.clone().addScaledVector(forward,flightMode?-22:onFoot?-6:-10).add(new THREE.Vector3(0,flightMode?8+flightAltitude*.15:onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+ speedEl.textContent=Math.round(flightMode?flightSpeed:Math.abs(velocity)*3.6).toString();drawMap();renderer.render(scene,camera)}
 frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
