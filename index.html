@@ -92,7 +92,7 @@ canvas{touch-action:none}
 #contextControls.drive-mode .brake{background:linear-gradient(180deg,#c24c4c,#792d36);font-size:12px}
 #contextControls.walk-mode .sprint{background:linear-gradient(180deg,#d18b2c,#8a5015)}
 #contextControls .control:active,#contextControls .control.is-on{transform:translateY(2px) scale(.96);filter:brightness(1.25)}
-#speedPanel.walk-hidden{display:none}
+#speedPanel.walk-hidden{display:none}.stats.walk-hidden #speed,.stats.walk-hidden #speed+small{display:none}
 #carname.walk-label{display:none}
 #healthDisplay.walk-label,.nitro-wrap.walk-label{display:none}
 @media(orientation:landscape) and (max-height:520px){#contextControls{bottom:8px}.control{width:58px;height:54px}.control.gas{height:66px}}
@@ -386,6 +386,11 @@ box(car,.16,.62,.18,.78,1.93,1.08,darkPaint);
 for(let vent=-1;vent<=1;vent++)box(car,.09,.025,.62,vent*.32,1.47,-1.05,darkPaint);
 // A thin underbody accent gives the car a clearer silhouette at night.
 box(car,2.18,.045,2.9,0,.23,0,mat(0x087c9c,.35,.45));
+// Cockpit and exterior details: seats, dash, steering wheel, grille and mirrors.
+for(const side of [-1,1]){box(car,.58,.42,.62,side*.48,.88,.22,darkPaint);box(car,.055,.08,.3,side*1.27,1.12,-.55,chrome);box(car,.18,.1,.24,side*1.27,1.12,-.55,glass);box(car,.08,.045,.18,side*1.22,.78,-1.02,chrome);}
+box(car,1.5,.16,.24,0,.91,-.92,darkPaint);box(car,1.25,.12,.06,0,.67,-2.39,chrome);
+const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,7,16),darkPaint);steering.position.set(-.42,1.25,-.62);steering.rotation.y=Math.PI;car.add(steering);
+for(const side of [-1,1]){const fog=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),lamp);fog.position.set(side*.72,.52,-2.42);car.add(fog);}
 for(const child of car.children){child.castShadow=true;child.receiveShadow=true;}
 
 car.position.set(0,0,14);
@@ -414,7 +419,7 @@ runButton.addEventListener('pointerdown',e=>{e.preventDefault();setRun(!keys.spr
 runButton.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(e.code==='Space'){jump();e.preventDefault()}if(map[e.code])keys[map[e.code]]=true});
 addEventListener('keyup',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(map[e.code])keys[map[e.code]]=false});
-let velocity=0,heading=0,onFoot=false,playerHeading=0,walkSpeed=0,jumpVelocity=0,groundY=0,walkPhase=0;let nitro=100;let vehicleHealth=100,collisionCooldown=0;const nitroFill=document.getElementById('nitroFill');const speedEl=document.getElementById('speed');
+let velocity=0,heading=0,onFoot=false,playerHeading=0,walkSpeed=0,walkVelocity=0,jumpVelocity=0,groundY=0,walkPhase=0;let nitro=100;let vehicleHealth=100,collisionCooldown=0;const nitroFill=document.getElementById('nitroFill');const speedEl=document.getElementById('speed');
 const skin=mat(0xc98f68),shirt=mat(0x1977a8),pants=mat(0x202b3c),shoes=mat(0x10151d),hair=mat(0x211b1a),eyeMat=mat(0x171b22),belt=mat(0x272b30);
 function capsule(parent,r,len,x,y,z,material){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,3,8),material);m.position.set(x,y,z);parent.add(m);return m;}
 function buildHumanoid(parent,cloth,skinTone=skin,style=0){
@@ -524,7 +529,7 @@ function updateContextualUI(){
  if(nitroWrap)nitroWrap.classList.toggle('walk-label',onFoot);
 }
 const interact=document.getElementById('interact');
-function toggleVehicle(){if(!onFoot){velocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>5.5){airportNotice('VEHICLE TOO FAR','Walk closer to your car to enter it.');return}onFoot=false;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;}updateContextualUI();}
+function toggleVehicle(){if(!onFoot){velocity=0;walkVelocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>5.5){airportNotice('VEHICLE TOO FAR','Walk closer to your car to enter it.');return}onFoot=false;walkVelocity=0;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;}updateContextualUI();}
 interact.onclick=toggleVehicle;
 
 // Simple proximity-based airport check-in and boarding interaction.
@@ -565,7 +570,7 @@ airportAction.onclick=()=>{
   airportNotice('BOARDING AREA','Move closer to the aircraft to board.');
  }else airportNotice('AMRITSAR AIRPORT','Visit the terminal check-in desks, then go to the aircraft.');
 };
-function reset(){flightMode=false;flightSpeed=0;flightAltitude=0;flightHud.style.display='none';airportAction.textContent='AIRPORT';plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
+function reset(){flightMode=false;flightSpeed=0;flightAltitude=0;flightHud.style.display='none';airportAction.textContent='AIRPORT';plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;setWanted(0);velocity=0;heading=0;playerHeading=0;walkVelocity=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 // Optional spoken game cues using Android Chrome's built-in speech synthesis (no external audio download).
 let voiceEnabled=false;
 function sayGame(text){if(!voiceEnabled||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.rate=1.02;utterance.pitch=1;utterance.volume=.85;speechSynthesis.speak(utterance);}catch(e){}}
@@ -679,10 +684,10 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
   if(flightAltitude<=.1&&flightSpeed<4){flightPitch=0;plane.position.y=2.2;}
  }
  if(!onFoot&&!flightMode){if(keys.gas){const boosting=keys.sprint&&nitro>0;velocity=Math.min(velocity+(boosting?42:24)*dt,boosting?78:52);if(boosting)nitro=Math.max(0,nitro-34*dt);else nitro=Math.min(100,nitro+8*dt)}else{nitro=Math.min(100,nitro+13*dt)}if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
- else if(onFoot){walkSpeed=keys.brake?-3:(keys.sprint?9:(keys.gas?5.5:0));playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;for(let i=0;i<2;i++){legPivots[i].rotation.x=Math.sin(walkPhase+(i*Math.PI))*Math.min(0.65,Math.abs(walkSpeed)*.075);armPivots[i].rotation.x=-legPivots[i].rotation.x*.8;}player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
+ else if(onFoot){const desiredWalk=keys.brake?-2.8:(keys.sprint?8.2:(keys.gas?4.8:0));walkVelocity+=(desiredWalk-walkVelocity)*Math.min(1,dt*7.5);walkSpeed=walkVelocity;playerHeading+=steer*dt*(Math.abs(walkSpeed)>.2?2.25:1.45);player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;const stride=Math.min(.68,Math.abs(walkSpeed)*.078);for(let i=0;i<2;i++){legPivots[i].rotation.x+=(Math.sin(walkPhase+(i*Math.PI))*stride-legPivots[i].rotation.x)*Math.min(1,dt*10);armPivots[i].rotation.x+=(-Math.sin(walkPhase+(i*Math.PI))*.34-armPivots[i].rotation.x)*Math.min(1,dt*8);}playerRig.group.position.y=.018+Math.sin(performance.now()*.0024)*.012;player.rotation.z=Math.sin(walkPhase*.5)*Math.min(.035,Math.abs(walkSpeed)*.004);player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
  if(missionActive){missionMarker.rotation.y+=dt*.8;const actor=onFoot?player:car;if(Math.hypot(actor.position.x-missionTarget.x,actor.position.z-missionTarget.z)<12){missionActive=false;missionMarker.visible=false;gameCash+=500;updateCash();document.getElementById('missionAction').textContent='MISSION';airportNotice('DELIVERY COMPLETE','You earned $500. Balance: $ '+gameCash.toLocaleString('en-IN'));sayGame('Delivery complete. You earned five hundred dollars.');}}
  if(movingActor){const radius=onFoot?.48:1.42;if(!canOccupy(movingActor.position.x,movingActor.position.z,radius,movingActor)){const nx=movingActor.position.x,nz=movingActor.position.z;if(canOccupy(nx,beforeZ,radius,movingActor))movingActor.position.z=beforeZ;else if(canOccupy(beforeX,nz,radius,movingActor))movingActor.position.x=beforeX;else{movingActor.position.x=beforeX;movingActor.position.z=beforeZ;}if(!onFoot){velocity*=.22;if(collisionCooldown<=0){collisionCooldown=.55;vehicleHealth=Math.max(0,vehicleHealth-1);document.getElementById('healthDisplay').textContent='VEHICLE: '+Math.round(vehicleHealth)+'%';}}}}
- for(const n of pedestrians){n.phase+=dt*.9;const stride=Math.sin(n.phase*2.2)*.24;n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));for(let q=0;q<2;q++){n.legs[q].rotation.x=stride*(q===0?1:-1);n.arms[q].rotation.x=-stride*(q===0?1:-1)*.65;}}
+ for(const n of pedestrians){n.phase+=dt*.9;const stride=Math.sin(n.phase*2.2)*.24;n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));const threat=onFoot?player:car;const pdx=n.mesh.position.x-threat.position.x,pdz=n.mesh.position.z-threat.position.z,near=Math.hypot(pdx,pdz);if(near<5.5){const flee=(5.5-near)*.16;n.mesh.position.x+=(pdx/(near||1))*flee;n.mesh.position.z+=(pdz/(near||1))*flee;n.mesh.rotation.y=Math.atan2(-pdx,-pdz);}for(let q=0;q<2;q++){n.legs[q].rotation.x=stride*(q===0?1:-1);n.arms[q].rotation.x=-stride*(q===0?1:-1)*.65;}}
  if(collisionCooldown>0)collisionCooldown=Math.max(0,collisionCooldown-dt);
  if(!onFoot&&!flightMode&&collisionCooldown<=0&&vehicleHealth>0){
   for(const t of traffic){if(Math.hypot(car.position.x-t.mesh.position.x,car.position.z-t.mesh.position.z)<2.8){
