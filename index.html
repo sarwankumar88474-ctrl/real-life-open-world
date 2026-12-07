@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#07111f">
 <title>REAL LIFE: OPEN WORLD</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#07111fbd;border:1px solid #ffffff24;backdrop-filter:blur(8px);border-radius:14px;padding:10px 13px;box-shadow:0 8px 30px #0005}.brand{position:absolute;left:12px;top:12px}.brand strong{display:block;font-size:14px;letter-spacing:1.3px;color:#75dcff}.brand small{color:#b5c7d8;font-size:10px}.stats{position:absolute;right:12px;top:12px;text-align:right;min-width:108px}.stats b{font-size:23px}.stats small{display:block;color:#a9bdcf;font-size:10px;letter-spacing:1px}.actions{position:absolute;right:12px;top:91px;display:flex;gap:7px;pointer-events:auto}.ui-btn{border:1px solid #ffffff30;background:#10253bdf;color:#fff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.wanted-status{position:absolute;left:140px;top:108px;color:#ffd45b;font-weight:900;font-size:16px;text-shadow:0 2px 5px #000}.hint{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:11px;color:#c3d4e4;white-space:nowrap;text-shadow:0 2px 4px #000}.controls{position:absolute;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:none}.steer,.pedals{display:flex;gap:9px;pointer-events:auto}.control{width:66px;height:62px;border:1px solid #ffffff45;border-radius:16px;background:#10253bd9;color:white;font-size:23px;font-weight:800;box-shadow:0 5px 18px #0007;touch-action:none;user-select:none}.control.gas{height:76px;background:#087e73e8}.control.brake{height:66px;background:#9a3e37e8;font-size:13px}.control.jump{height:58px;background:#6a4bb8e8;font-size:13px}.control.sprint{height:58px;background:#a36b1ce8;font-size:12px}#minimap{position:absolute;left:12px;top:104px;width:116px;height:116px;border:1px solid #ffffff55;border-radius:12px;background:#07111fdc;box-shadow:0 5px 20px #0006}#jail{display:none;position:fixed;inset:0;z-index:10;background:#050912ed;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:auto}#jail .panel{max-width:340px;padding:24px}#jail h2{color:#ff6574;margin:0 0 8px}#jail p{color:#c4d2df;font-size:13px;line-height:1.5}.footer{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:9px;color:#b5c5d5;white-space:nowrap;opacity:.8}@media(min-width:800px){.control{width:76px;height:68px}.controls{padding:0 28px 22px}.hint{top:auto;bottom:25px}.footer{display:none}}
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#07111fbd;border:1px solid #ffffff24;backdrop-filter:blur(8px);border-radius:14px;padding:10px 13px;box-shadow:0 8px 30px #0005}.brand{position:absolute;left:12px;top:12px}.brand strong{display:block;font-size:14px;letter-spacing:1.3px;color:#75dcff}.brand small{color:#b5c7d8;font-size:10px}.stats{position:absolute;right:12px;top:12px;text-align:right;min-width:108px}.stats b{font-size:23px}.stats small{display:block;color:#a9bdcf;font-size:10px;letter-spacing:1px}.actions{position:absolute;right:12px;top:91px;display:flex;gap:7px;pointer-events:auto}.ui-btn{border:1px solid #ffffff30;background:#10253bdf;color:#fff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.wanted-status{position:absolute;left:140px;top:108px;color:#ffd45b;font-weight:900;font-size:16px;text-shadow:0 2px 5px #000}.hint{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:11px;color:#c3d4e4;white-space:nowrap;text-shadow:0 2px 4px #000}.controls{position:absolute;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:none}.steer,.pedals{display:flex;gap:9px;pointer-events:auto}.control{width:66px;height:62px;border:1px solid #ffffff45;border-radius:16px;background:#10253bd9;color:white;font-size:23px;font-weight:800;box-shadow:0 5px 18px #0007;touch-action:none;user-select:none}.control.gas{height:76px;background:#087e73e8}.control.brake{height:66px;background:#9a3e37e8;font-size:13px}.control.jump{height:58px;background:#6a4bb8e8;font-size:13px}.control.sprint{height:58px;background:#a36b1ce8;font-size:12px}#minimap{position:absolute;left:12px;top:104px;width:116px;height:116px;border:1px solid #ffffff55;border-radius:12px;background:#07111fdc;box-shadow:0 5px 20px #0006}#jail{display:none;position:fixed;inset:0;z-index:10;background:#050912ed;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:auto}#jail .panel{max-width:340px;padding:24px}#jail h2{color:#ff6574;margin:0 0 8px}#jail p{color:#c4d2df;font-size:13px;line-height:1.5}#airportMsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;width:min(340px,88vw);text-align:center;pointer-events:none}#airportMsg strong{color:#75dcff;font-size:16px}#airportMsg p{font-size:12px;color:#d2deea;line-height:1.5}.footer{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:9px;color:#b5c5d5;white-space:nowrap;opacity:.8}@media(min-width:800px){.control{width:76px;height:68px}.controls{padding:0 28px 22px}.hint{top:auto;bottom:25px}.footer{display:none}}
 </style>
 </head>
 <body>
 <div id="jail"><div class="panel"><h2>ARRESTED</h2><p>You were caught by the Punjab City Police in this fictional game. Serve your short sentence, then return to the Amritsar Airport starting area.</p><strong id="jailTimer">8</strong><p>SECONDS REMAINING</p></div></div>\n<div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>AMRITSAR DISTRICT • EARLY WEB BUILD</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
- <div class="wanted-status" id="wantedStars">☆☆☆</div><div class="hint">Explore the city • Original prototype environment</div>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
   <div class="pedals"><button class="control jump" id="jump">JUMP</button><button class="control sprint" data-control="sprint">RUN</button><button class="control brake" data-control="brake">BRAKE</button><button class="control gas" data-control="gas">GAS ▲</button></div>
@@ -90,6 +90,29 @@ box(plane,4,.25,5,0,-.2,-14,wingMat);
 for(let x=-82;x<=82;x+=18){box(airport,.22,1.4,.22,x,.7,43,mat(0xd8e8ed));}
 box(airport,18,3,.6,0,3,-42,policeDark);
 box(airport,17,2.4,.12,0,3,-41.65,mat(0x176a8b));
+// Open-front terminal concourse with check-in desks, seating, gates and departure board.
+const concourseFloor=box(airport,62,.18,18,0,.16,-2,mat(0xb8b9b1));
+box(airport,62,.22,.35,0,5,-11,roofMat);
+box(airport,.25,4,18,-31,2.2,-2,terminalMat);box(airport,.25,4,18,31,2.2,-2,terminalMat);
+for(let i=0;i<4;i++){
+ const x=-21+i*14;
+ box(airport,9,1.25,2.1,x,.85,-5.8,mat(0x354b59));
+ box(airport,8.7,.12,1.8,x,1.55,-5.8,mat(0x1c2d38));
+ box(airport,1.8,.55,.12,x,2.05,-5.8,mat(0x2a9bba));
+}
+for(let i=0;i<5;i++){
+ const x=-24+i*12;
+ box(airport,5,.55,1.2,x,.55,3.5,mat(0x34424c));
+ for(const side of [-1,1])box(airport,.12,1.1,1.1,x+side*2.2,1.05,3.5,mat(0x77838b));
+}
+box(airport,18,3,.35,0,5.2,-10.65,mat(0x102b3d));
+box(airport,17,2.1,.12,0,5.2,-10.42,mat(0x153f55));
+for(let i=0;i<3;i++){box(airport,3,.12,.12,-5+i*5,5.2,-10.3,mat(0x65d7ff));}
+box(airport,8,2.8,.4,23,1.5,-9.8,terminalGlass);
+box(airport,9,.35,5,23,3,-7.3,roofMat);
+box(airport,6,.22,9,18,1.1,11,mat(0x9ba7ae));
+box(airport,6,.22,9,18,1.1,20,mat(0x9ba7ae));
+const checkinDeskMat=mat(0x176b89);
 const airportSpawn=new THREE.Vector3(220,0,16);
 
 // VORTEX R9: original low-slung red supercar, inspired by the concept artwork.
@@ -184,6 +207,25 @@ document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefa
 const interact=document.getElementById('interact');
 function toggleVehicle(){if(!onFoot){velocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;interact.textContent='ENTER CAR';document.getElementById('carname').textContent='ON FOOT';}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>6){interact.textContent='GET CLOSER';setTimeout(()=>{if(onFoot)interact.textContent='ENTER CAR'},900);return}onFoot=false;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9';}}
 interact.onclick=toggleVehicle;
+
+// Simple proximity-based airport check-in and boarding interaction.
+let checkedIn=false;
+const airportAction=document.getElementById('airportAction');
+const airportMsg=document.getElementById('airportMsg'),airportTitle=document.getElementById('airportTitle'),airportText=document.getElementById('airportText');
+let airportMessageUntil=0;
+function airportNotice(title,message){airportTitle.textContent=title;airportText.textContent=message;airportMsg.style.display='block';airportMessageUntil=performance.now()+4200;}
+airportAction.onclick=()=>{
+ const actor=onFoot?player:car;
+ const dx=actor.position.x-220,dz=actor.position.z;
+ const d=Math.hypot(dx,dz);
+ if(d<42&&Math.abs(dz+6)<19){
+  if(!checkedIn){checkedIn=true;airportAction.textContent='BOARD FLIGHT';airportNotice('CHECK-IN COMPLETE','Your fictional boarding pass is ready. Proceed to the aircraft on the apron.');}
+  else airportNotice('BOARDING PASS READY','Proceed to the passenger aircraft. Aircraft operation is not implemented yet.');
+ }else if(Math.hypot(actor.position.x-228,actor.position.z-27)<28&&checkedIn){
+  airportNotice('GATE OPEN','You have reached the aircraft boarding area. Flight simulation is coming in a future update.');
+ }else if(d<100){airportNotice('AMRITSAR AIRPORT','Visit the check-in desks near the terminal entrance, then return to the aircraft.');}
+ else airportNotice('AIRPORT TOO FAR','Drive or walk to the airport area marked east of the town.');
+};
 function reset(){setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 document.getElementById('reset').onclick=reset;
 let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,q==='LOW'?.8:q==='MEDIUM'?1:1.5));renderer.shadowMap.enabled=q==='ULTRA';renderer.antialias=q!=='LOW';document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
@@ -192,7 +234,7 @@ document.getElementById('time').onclick=()=>{night=!night;scene.background.set(n
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
+function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
  if(!onFoot){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else{walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
  for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
