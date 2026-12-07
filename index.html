@@ -31,10 +31,10 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db8d0);scene.fog=new THREE.Fog(0x8db8d0,110,330);
+const deviceMemoryGB=navigator.deviceMemory||4;const cpuCores=navigator.hardwareConcurrency||4;const lowMemoryDevice=deviceMemoryGB<=4||cpuCores<=4;const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db8d0);scene.fog=new THREE.Fog(0x8db8d0,110,330);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.8));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!lowMemoryDevice,powerPreference:lowMemoryDevice?'low-power':'high-performance',alpha:false,stencil:false,depth:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,lowMemoryDevice?.68:.9));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,1.65));
 const sun=new THREE.DirectionalLight(0xffe2b5,2.5);sun.position.set(-65,100,45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
@@ -74,7 +74,7 @@ for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
 }
 // Decorative low-poly cloud clusters; static and inexpensive on mobile.
 const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf0f5f7,roughness:1,transparent:true,opacity:.82});
-for(let i=0;i<16;i++){const cloud=new THREE.Group();const x=((i*83)%520)-260,z=((i*137)%520)-260,y=48+(i%4)*5;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3.5+(j%2)*1.4,8,6),cloudMaterial);puff.position.set((j-1.5)*3,(j%2)*1.2,Math.sin(j)*1.2);cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
+for(let i=0;i<(lowMemoryDevice?8:16);i++){const cloud=new THREE.Group();const x=((i*83)%520)-260,z=((i*137)%520)-260,y=48+(i%4)*5;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3.5+(j%2)*1.4,8,6),cloudMaterial);puff.position.set((j-1.5)*3,(j%2)*1.2,Math.sin(j)*1.2);cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
 // Sunset Coast expansion: original palm-lined boulevard, beach and ocean edge.
 const oceanMat=new THREE.MeshStandardMaterial({color:0x087e9b,roughness:.28,metalness:.18});
 const ocean=new THREE.Mesh(new THREE.PlaneGeometry(650,105),oceanMat);ocean.rotation.x=-Math.PI/2;ocean.position.set(0,-.02,226);scene.add(ocean);
@@ -87,7 +87,7 @@ neonSign('SUNSET BEACH',0,12,145,'#ff8bd4');neonSign('OCEAN DRIVE',-95,16,145,'#
 // Neon-lit promenade and retro pastel low-rise hotels.
 for(let i=-3;i<=3;i++){const x=i*42;const h=11+(Math.abs(i)%3)*3;const hotel=box(world,22,h,12,x,h/2,126,mat([0xe5a5ad,0x8fc6c8,0xd6a5ce,0xe4c18a][(i+3)%4]));box(world,22.5,.5,12.5,x,h+.2,126,mat(0x47304d));for(let f=1;f<Math.floor(h/3);f++)for(let w=-1;w<=1;w++)box(world,2,1.3,.12,x+w*6,f*2.7,119.9,mat(0x244c66,.25,.25));neonSign(i%2?'HOTEL':'MOTEL',x,h+4,119,'#ff8bd4');}
 // A few trees along the outskirts.
-for(let i=0;i<65;i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
+for(let i=0;i<(lowMemoryDevice?32:65);i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
 // AMRITSAR AIRPORT-inspired starter hub (fictional, low-poly placeholder).
 const airport=new THREE.Group();scene.add(airport);airport.position.set(220,0,0);
 const apronMat=mat(0x626c70),terminalMat=mat(0xd9d7cb),terminalGlass=mat(0x31566a,.25,.25),roofMat=mat(0x65727b),runwayMat=mat(0x30363b),markMat=mat(0xf2f0df);
@@ -350,7 +350,7 @@ function sayGame(text){if(!voiceEnabled||!('speechSynthesis' in window))return;t
 const voiceAction=document.getElementById('voiceAction');
 voiceAction.onclick=()=>{voiceEnabled=!voiceEnabled;voiceAction.textContent='VOICE: '+(voiceEnabled?'ON':'OFF');voiceAction.classList.toggle('voice-on',voiceEnabled);if(voiceEnabled){sayGame('Welcome to Real Life Open World. Use the gas button to move. Tap run to sprint.');airportNotice('VOICE GUIDE ON','Spoken driving and mission hints are enabled.');}else if('speechSynthesis' in window)speechSynthesis.cancel();};
 document.getElementById('reset').onclick=reset;
-let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];const ratios={LOW:.8,MEDIUM:1,HIGH:1.25,ULTRA:1.6};renderer.setPixelRatio(Math.min(devicePixelRatio,ratios[q]));renderer.shadowMap.enabled=q!=='LOW';sun.shadow.mapSize.set(q==='ULTRA'?2048:1024,q==='ULTRA'?2048:1024);sun.shadow.needsUpdate=true;renderer.toneMappingExposure=q==='LOW'?1.02:q==='MEDIUM'?1.08:1.15;document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
+let quality=0;const levels=['AUTO','LOW','MEDIUM','HIGH','ULTRA'];let renderScale=lowMemoryDevice?.68:.9;function applyQuality(){const q=levels[quality];const ratios={AUTO:lowMemoryDevice?.68:Math.min(devicePixelRatio,.95),LOW:.68,MEDIUM:.9,HIGH:1.15,ULTRA:1.35};renderScale=ratios[q];renderer.setPixelRatio(Math.min(devicePixelRatio,renderScale));renderer.shadowMap.enabled=q==='HIGH'||q==='ULTRA';sun.shadow.mapSize.set(q==='ULTRA'?1536:q==='HIGH'?1024:512,q==='ULTRA'?1536:q==='HIGH'?1024:512);sun.shadow.needsUpdate=true;renderer.toneMappingExposure=q==='LOW'||q==='AUTO'&&lowMemoryDevice?1.02:q==='MEDIUM'?1.08:1.15;document.getElementById('quality').textContent='GRAPHICS: '+q+(q==='AUTO'&&lowMemoryDevice?' · MOBILE':'')}document.getElementById('quality').onclick=()=>{quality=(quality+1)%levels.length;applyQuality()};applyQuality();
 let night=false;
 document.getElementById('time').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x8db8d0);scene.fog.color.set(night?0x101b35:0x8db8d0);sun.intensity=night?.22:2.1;sun.color.set(night?0x8ba8ff:0xffe2b5);document.getElementById('time').textContent='TIME: '+(night?'NIGHT':'DAY')};
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
@@ -358,7 +358,7 @@ function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0
 
 // Dynamic weather: lightweight rain particle system, optimized for mobile.
 let rainyWeather=false;
-const rainCount=420;
+const rainCount=lowMemoryDevice?180:420;
 const rainPositions=new Float32Array(rainCount*3);
 for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*150;rainPositions[i*3+1]=Math.random()*65;rainPositions[i*3+2]=(Math.random()-.5)*150;}
 const rainGeometry=new THREE.BufferGeometry();
@@ -409,7 +409,7 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
  const place=flightMode?'ABOVE PUNJAB':Math.hypot((onFoot?player:car).position.x-220,(onFoot?player:car).position.z)<65?'AMRITSAR AIRPORT':Math.hypot((onFoot?player:car).position.x+42,(onFoot?player:car).position.z+44)<38?'OLD BAZAAR':Math.hypot((onFoot?player:car).position.x-92,(onFoot?player:car).position.z+42)<42?'HOSPITAL DISTRICT':Math.hypot((onFoot?player:car).position.x+95,(onFoot?player:car).position.z-42)<42?'POLICE HQ':Math.hypot((onFoot?player:car).position.x-42,(onFoot?player:car).position.z-14)<35?'GARAGE DISTRICT':'AMRITSAR OUTSKIRTS';document.getElementById('districtDisplay').textContent='AREA: '+place;
  speedEl.textContent=Math.round(flightMode?flightSpeed:Math.abs(velocity)*3.6).toString();nitroFill.style.width=nitro+'%';drawMap();renderer.render(scene,camera)}
 frame();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,({LOW:.8,MEDIUM:1,HIGH:1.25,ULTRA:1.6})[levels[quality]]||.8));});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,renderScale));});
 addEventListener('orientationchange',()=>setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)},180));
 </script>
 </body></html>
