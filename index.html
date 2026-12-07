@@ -11,6 +11,12 @@
 @media (orientation:portrait) and (max-width:900px){#rotatePrompt{display:flex}}
 #rotatePrompt{display:none;position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#173c59,#050b14 75%);align-items:center;justify-content:center;text-align:center;padding:28px;pointer-events:auto}#rotatePrompt .panel{max-width:330px;padding:26px}#rotatePrompt .phone{font-size:46px;display:block;margin-bottom:12px}#rotatePrompt h2{margin:0 0 8px;color:#75dcff}#rotatePrompt p{font-size:13px;line-height:1.5;color:#d0deeb}#rotatePrompt button{border:0;border-radius:12px;padding:12px 18px;background:#087e9f;color:white;font-weight:800;font-size:13px}
 
+/* Stronger Vice City-era title treatment and cinematic HUD */
+.brand strong{font-family:Impact,'Arial Black',sans-serif;font-size:17px;letter-spacing:2px;background:linear-gradient(90deg,#ff78c7,#ffd18a,#7deaff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 15px #ff68c455}
+.brand small{letter-spacing:1.5px}
+.stats b{color:#fff0e6;text-shadow:0 0 12px #ff8bca;font-variant-numeric:tabular-nums}
+.hint{color:#ffe0f2;text-shadow:0 2px 5px #100b24,0 0 10px #ff4fa8}
+#minimap{box-shadow:0 0 0 2px #ff8acb55,0 0 22px #ff58ba33}
 /* Original 80s neon-coast visual direction */
 body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,#301b43d9);border:1px solid #ff8acb66;box-shadow:0 5px 24px #08051b88,0 0 12px #ff54bd22;backdrop-filter:blur(9px)}.brand strong{color:#ff83c9;text-shadow:0 0 12px #ff45ae}.brand small,.stats small{color:#ffd6ee}.ui-btn{background:linear-gradient(135deg,#39204fef,#172c55ef);border-color:#ff8acb88;color:#fff0fa}.ui-btn:nth-child(1),.ui-btn:nth-child(2){border-color:#ff71c5}.ui-btn:nth-child(3),.ui-btn:nth-child(4){border-color:#55dff4}.control{background:linear-gradient(145deg,#43235be8,#172e57ee);border-color:#ff9bd477;box-shadow:0 4px 18px #08051b99,0 0 10px #ff4fb733}.control.gas{background:linear-gradient(145deg,#087f91,#075b78)}.control.brake{background:linear-gradient(145deg,#a63864,#6b234c)}.control.sprint{background:linear-gradient(145deg,#c04b8d,#733064)}.control.sprint.is-on{background:linear-gradient(145deg,#1aa879,#08654f)!important}#minimap{border-color:#ff8acb;background:#17152be8}#airportMsg strong{color:#ff9bd7}
 
@@ -56,7 +62,14 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-const deviceMemoryGB=navigator.deviceMemory||4;const cpuCores=navigator.hardwareConcurrency||4;const lowMemoryDevice=deviceMemoryGB<=4||cpuCores<=4;const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db8d0);scene.fog=new THREE.Fog(0x8db8d0,110,330);
+const deviceMemoryGB=navigator.deviceMemory||4;const cpuCores=navigator.hardwareConcurrency||4;const lowMemoryDevice=deviceMemoryGB<=4||cpuCores<=4;const scene=new THREE.Scene();scene.background=new THREE.Color(0x261b42);scene.fog=new THREE.Fog(0x8e647c,110,370);
+// 80s sunset sky: a single low-poly gradient dome plus a glowing horizon sun.
+const skyGeo=new THREE.SphereGeometry(610,20,12);const skyPos=skyGeo.attributes.position;const skyColors=[];
+for(let i=0;i<skyPos.count;i++){const t=THREE.MathUtils.clamp((skyPos.getY(i)/610+0.08)/1.08,0,1);const c=new THREE.Color().setHSL(.58-t*.48,.48,.16+t*.52);skyColors.push(c.r,c.g,c.b);}
+skyGeo.setAttribute('color',new THREE.Float32BufferAttribute(skyColors,3));
+const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false}));scene.add(sky);
+const sunsetSun=new THREE.Mesh(new THREE.SphereGeometry(24,20,14),new THREE.MeshBasicMaterial({color:0xffb16e,fog:false}));sunsetSun.position.set(0,45,-285);scene.add(sunsetSun);
+const sunsetHalo=new THREE.Mesh(new THREE.SphereGeometry(34,16,12),new THREE.MeshBasicMaterial({color:0xff6f9d,transparent:true,opacity:.16,depthWrite:false,fog:false}));sunsetHalo.position.copy(sunsetSun.position);scene.add(sunsetHalo);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
 const renderer=new THREE.WebGLRenderer({antialias:!lowMemoryDevice,powerPreference:lowMemoryDevice?'low-power':'high-performance',alpha:false,stencil:false,depth:true});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,lowMemoryDevice?.68:.9));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
@@ -110,7 +123,27 @@ for(let x=-300;x<=300;x+=24){palm(x,151,1.05+(Math.abs(x/24)%3)*.08);palm(x,181,
 const neonSign=(label,x,y,z,color)=>{const sp=signSprite(label,color);sp.scale.set(25,6,1);sp.position.set(x,y,z);scene.add(sp);return sp};
 neonSign('SUNSET BEACH',0,12,145,'#ff8bd4');neonSign('OCEAN DRIVE',-95,16,145,'#75edff');neonSign('PALM CITY',105,15,145,'#ffd36e');
 // Neon-lit promenade and retro pastel low-rise hotels.
-for(let i=-3;i<=3;i++){const x=i*42;const h=11+(Math.abs(i)%3)*3;const hotel=box(world,22,h,12,x,h/2,126,mat([0xe5a5ad,0x8fc6c8,0xd6a5ce,0xe4c18a][(i+3)%4]));box(world,22.5,.5,12.5,x,h+.2,126,mat(0x47304d));for(let f=1;f<Math.floor(h/3);f++)for(let w=-1;w<=1;w++)box(world,2,1.3,.12,x+w*6,f*2.7,119.9,mat(0x244c66,.25,.25));neonSign(i%2?'HOTEL':'MOTEL',x,h+4,119,'#ff8bd4');}
+for(let i=-3;i<=3;i++){
+ const x=i*42,h=13+(Math.abs(i)%3)*3,facade=mat([0xe9a7ad,0x8fc9c9,0xd9a2cf,0xe8c58c][(i+3)%4],.72);
+ box(world,22,h,12,x,h/2,126,facade);
+ // Signature stepped Art Deco crown and vertical corner fins.
+ box(world,23,.65,13,x,h+.25,126,mat(0x49334f));box(world,17,.7,10,x,h+.9,126,mat(0xf0c59b));
+ box(world,11,.8,7,x,h+1.6,126,mat(0x49334f));
+ for(const side of [-1,1])box(world,.55,h+.8,.5,x+side*10.3,(h+.8)/2,119.55,mat(0xffd2a3,.5,.25));
+ // Repeated dark windows, projecting balconies and glowing rails.
+ for(let f=1;f<Math.floor(h/3);f++){
+  box(world,19,.12,.9,x,f*2.8,119.25,mat(0xf6c7ad,.45,.15));
+  for(let w=-1;w<=1;w++){
+   box(world,2.4,1.45,.12,x+w*6,f*2.8,119.65,mat(0x15364e,.22,.28));
+   box(world,2.7,.12,1.0,x+w*6,f*2.8-.72,119.1,mat(0xf3b8b7,.4,.2));
+   box(world,2.7,.08,.08,x+w*6,f*2.8-.25,118.6,mat(0xff8acb,.3,.3));
+  }
+ }
+ // Ground-floor shopfronts and striped awning.
+ box(world,17,2.4,.2,x,1.3,119.7,mat(0x102d43,.2,.2));
+ for(let w=-1;w<=1;w++){box(world,4.5,.22,.85,x+w*5,2.65,119.0,mat(w===0?0xff78b7:0x55dff4,.35,.15));}
+ const sign=neonSign(i%2?'OCEAN HOTEL':'SUNSET MOTEL',x,h+4,118.9,i%2?'#75edff':'#ff8bd4');sign.scale.set(25,6.25,1);
+}
 // A few trees along the outskirts.
 for(let i=0;i<(lowMemoryDevice?32:65);i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
 // AMRITSAR AIRPORT-inspired starter hub (fictional, low-poly placeholder).
@@ -176,10 +209,11 @@ const checkinDeskMat=mat(0x176b89);
 const airportSpawn=new THREE.Vector3(220,0,16);
 // City landmarks and a working vehicle service yard.
 function signSprite(label,color='#eaf7ff'){
- const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
- g.fillStyle='#09243be8';g.fillRect(0,0,512,128);g.strokeStyle='#75dcff';g.lineWidth=6;g.strokeRect(5,5,502,118);
- g.fillStyle=color;g.font='bold 48px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(label,256,65);
- const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sp.scale.set(19,4.75,1);return sp;
+ const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');
+ g.fillStyle='#17152beF';g.fillRect(0,0,512,160);g.shadowColor=color;g.shadowBlur=22;g.strokeStyle=color;g.lineWidth=5;g.strokeRect(9,9,494,142);
+ g.shadowBlur=18;g.fillStyle=color;g.font='900 48px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,256,83);
+ g.shadowBlur=0;g.strokeStyle='#ffffff55';g.lineWidth=2;g.strokeRect(18,18,476,124);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(22,6.875,1);return sp;
 }
 function landmark(x,z,w,h,d,color,label){
  const group=new THREE.Group();scene.add(group);group.position.set(x,0,z);
