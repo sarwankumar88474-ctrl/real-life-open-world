@@ -1,0 +1,37 @@
+{
+  "world_name": "REAL LIFE: OPEN WORLD",
+  "map_data_source": "OpenStreetMap",
+  "map_data_license": "ODbL-1.0",
+  "initial_spawn": {
+    "name": "Sri Guru Ram Dass Jee International Airport",
+    "city": "Amritsar",
+    "state": "Punjab",
+    "country": "India",
+    "status": "planned"
+  },
+  "regions": [
+    {"id": "amritsar", "name": "Amritsar", "state": "Punjab", "phase": 1, "status": "first playable map slice"},
+    {"id": "tarn_taran", "name": "Tarn Taran", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "gurdaspur", "name": "Gurdaspur", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "pathankot", "name": "Pathankot", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "jalandhar", "name": "Jalandhar", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "ludhiana", "name": "Ludhiana", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "moga", "name": "Moga", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "bathinda", "name": "Bathinda", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "patiala", "name": "Patiala", "state": "Punjab", "phase": 2, "status": "planned"},
+    {"id": "chandigarh", "name": "Chandigarh", "state": "Union Territory", "phase": 3, "status": "planned"},
+    {"id": "haryana", "name": "Haryana", "state": "Haryana", "phase": 3, "status": "planned"},
+    {"id": "himachal_pradesh", "name": "Himachal Pradesh", "state": "Himachal Pradesh", "phase": 3, "status": "planned"},
+    {"id": "rajasthan", "name": "Rajasthan", "state": "Rajasthan", "phase": 3, "status": "planned"},
+    {"id": "delhi", "name": "Delhi", "state": "NCT of Delhi", "phase": 3, "status": "planned"}
+  ],
+  "transport": {
+    "road": "planned",
+    "rail": "planned",
+    "airport_terminal": "planned",
+    "passenger_flights": "planned",
+    "police_arrest_jail_loop": "design-only",
+    "respawn_location": "amritsar"
+  },
+  "fictional_gameplay_note": "Police arrest and jail triggers are fictional mission mechanics, not a statement that ordinary inter-state travel is illegal."
+}
