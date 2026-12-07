@@ -1,41 +1,44 @@
 # REAL LIFE: OPEN WORLD
 
-A procedural 3D city-driving and supercar racing prototype made with Godot 4. It generates a compact city, circuit, vehicles, lighting and touch controls at runtime and uses no paid assets.
+A Godot 4 mobile-oriented 3D driving prototype. The current demo builds its city, five original supercars, touch HUD, and a lightweight fictional airport landmark procedurally at runtime.
 
-## Current prototype
-- Compact procedural 3D city circuit and street lights.
+## Current prototype features
+- Compact procedural 3D city circuit, buildings, street lights and road markings.
 - Five original supercars: **Vortex R9**, **Inferno GT**, **Apex Phantom**, **Thunderbolt X**, and **Nebula S**.
 - Third-person chase camera, speed display, race timer, checkpoints and Android touch controls.
-- Three rival cars positioned at the starting grid (rival driving AI is not implemented yet).
+- Three rival cars at the starting grid (rival driving AI is not implemented yet).
+- **Amritsar airport environment placeholder:** terminal block, control tower, runway/apron markings and a static original low-poly passenger aircraft. This is a game prototype, not an accurate airport reconstruction or a functioning flight simulator.
 
-## New world expansion plan
-The next major milestone is a real-geography Punjab open world:
-1. Start at Sri Guru Ram Dass Jee International Airport, Amritsar.
-2. Build a small playable Amritsar region, then expand across Punjab.
-3. Add neighboring states as streamed region packs.
-4. Add fictional police checkpoint / wanted / arrest / jail gameplay, with respawn at Amritsar airport.
-5. Add an airport terminal and passenger flight experience.
-6. Add railway stations, platforms, passenger trains and inter-city journeys.
+## World expansion plan
+The long-term target is a real-geography Punjab open world, beginning around Amritsar:
+1. Import a small OpenStreetMap road extract around Amritsar and verify the scale.
+2. Build an explorable Amritsar region and expand Punjab in streamed chunks.
+3. Add villages, highways, bridges, railway corridors and stations where mapped data is available.
+4. Add fictional wanted-level, restricted-zone, police pursuit and jail missions; respawn at the Amritsar hub.
+5. Expand airport gameplay with terminal interactions, boarding and simplified flight transitions.
+6. Add passenger trains and inter-city journeys.
 
-The regional plan is in [WORLD_DESIGN.md](WORLD_DESIGN.md), and the region manifest is in [data/region_manifest.json](data/region_manifest.json).
+See [WORLD_DESIGN.md](WORLD_DESIGN.md), [AMRITSAR_MAP_SETUP.md](AMRITSAR_MAP_SETUP.md), and [data/region_manifest.json](data/region_manifest.json).
 
-**Important:** The full real-world Punjab map, airport interior, aircraft, train models and these travel systems are not implemented in the current playable prototype yet. The map must be imported from licensed geographic data and optimized into streamed chunks. Ordinary inter-state travel is legal in real life; police arrest is a fictional mission mechanic.
+**Not implemented yet:** full Punjab coverage, detailed real-world buildings, walkable character, traffic AI, police AI, jail mission, interactive terminal, working aircraft flight, railway gameplay, save system and Android APK export. These are future milestones, not current features. The real airport interior and precise geography need appropriate source data and assets.
 
 ## Map source and attribution
-Use OpenStreetMap for mapped roads, railways, settlements, waterways and points of interest where available. The data is licensed under ODbL and requires attribution. Read [DATA_SOURCES.md](DATA_SOURCES.md) before distributing map data or derived datasets.
+Use OpenStreetMap for mapped roads, railways, settlements, waterways and points of interest where available. OSM data is licensed under ODbL and requires attribution. Read [DATA_SOURCES.md](DATA_SOURCES.md) before distributing map data or derived datasets.
 
 ## Device target
-The intended target is an Android phone with **6 GB RAM and 128 GB total storage**. These are target-device specifications, not the game's install size. The user's current 4 GB RAM phone should be considered for low-graphics testing.
+The intended target is an Android phone with **6 GB RAM and 128 GB total storage**. These are target-device specifications, not the game's install size. Test with low graphics on a 4 GB RAM phone and stream only nearby map chunks.
 
-## Graphics and performance
-Godot 4 Compatibility renderer is configured for mobile support. The current prototype is a procedural starter, not a finished photorealistic open-world game. Keep map regions small, use level-of-detail, compressed textures, limited shadows and streamed chunks. Do not load all of India at once.
+## Performance approach
+- Godot 4 Compatibility renderer.
+- Small regional map packages rather than a whole-state/world import.
+- Low-cost procedural geometry, LOD, limited shadows and compressed textures.
+- Keep high graphics as an optional setting after testing on target hardware.
 
 ## Open the project
-1. Install Godot 4.x or try the experimental Godot Android Editor.
-2. Download this repository as ZIP or clone it.
-3. Import the folder containing `project.godot`.
-4. Open `main.tscn` and press Play.
-5. For Android export, install the export templates and configure the Android SDK required by your Godot version.
+1. Download this repository as ZIP or clone it.
+2. In Godot, import the folder containing `project.godot`.
+3. Open `main.tscn` and press Play.
+4. For Android export, install matching Godot export templates and configure the Android SDK required by your Godot version.
 
 ## Controls
 - Accelerate: W / Up / GAS
