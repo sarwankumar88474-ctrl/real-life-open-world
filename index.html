@@ -44,6 +44,20 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 #minimap{width:76px;height:76px;top:64px}
 }
 @media(orientation:portrait) and (max-width:900px){.controls,.actions{display:none}}
+
+/* Premium navigation atlas and regional HUD */
+#worldMap{display:none;position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 15%,#243e4a,#101927 65%,#0a101b);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#f7f4ed;pointer-events:auto;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
+#worldMap.open{display:grid}
+.mapTop,.mapBottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mapTop b{display:block;font:900 18px Impact,'Arial Black',sans-serif;letter-spacing:2px;color:#ffd58a}
+.mapTop small{display:block;font-size:9px;letter-spacing:1.5px;color:#a9c9d2;margin-top:3px}
+#closeMap{border:1px solid #ff8acb99;border-radius:11px;padding:10px 14px;background:#3a2348;color:#fff;font-weight:900}
+#atlas{width:min(100%,min(76vh,760px));height:100%;max-height:100%;justify-self:center;object-fit:contain;border:1px solid #78cbd588;border-radius:18px;background:#243d37;box-shadow:0 12px 40px #0008}
+.mapLegend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:9px;letter-spacing:.6px;color:#d9e6e5}
+.mapLegend span{display:flex;align-items:center;gap:5px}.mapLegend i{display:inline-block;width:16px;height:5px;border-radius:4px}.legendRoad{background:#e9d7ae}.legendWater{background:#3fd0e9}.legendField{background:#a6b85d}.legendPlayer{height:10px!important;width:10px!important;border-radius:50%!important;background:#ff557f}
+.mapBottom{font-size:10px;color:#a9dbe5;letter-spacing:1px}
+#mapAction{border-color:#ffd58a;color:#ffe3ac}
+@media(orientation:landscape) and (max-height:520px){#worldMap{gap:5px;padding:6px 12px}.mapTop b{font-size:14px}.mapTop small{font-size:8px}#atlas{width:auto;height:min(66vh,520px)}.mapLegend{font-size:8px}.mapBottom{font-size:8px}}
 </style>
 </head>
 <body>
@@ -52,7 +66,7 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 <div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>SUNSET DISTRICT • NEON COAST EDITION</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button><button class="ui-btn" id="mapAction">MAP</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas><div id="worldMap" aria-hidden="true"><div class="mapTop"><div><b>PUNJAB REGION</b><small>WORLD NAVIGATION • SCHEMATIC MAP</small></div><button id="closeMap">CLOSE ✕</button></div><canvas id="atlas" width="900" height="900"></canvas><div class="mapLegend"><span><i class="legendRoad"></i> HIGHWAY</span><span><i class="legendWater"></i> RIVER / CANAL</span><span><i class="legendField"></i> FARMLAND</span><span><i class="legendPlayer"></i> YOU</span></div><div class="mapBottom"><span id="mapLocation">AREA: AMRITSAR CITY</span><span> NORTH ↑ </span></div></div>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="panel" id="districtDisplay" style="position:absolute;left:12px;top:230px;padding:7px 10px;font-size:10px;color:#bfe9ff">DISTRICT: AMRITSAR</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -110,6 +124,71 @@ for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
   for(let floor=1;floor<Math.max(2,Math.floor(h/3));floor++)for(let side=-1;side<=1;side+=2)box(world,1.15,1.1,.08,x+side*2.0,floor*2.4,z-depth/2-.05,mat(0x31556a,.35));
  }
 }
+
+// PUNJAB REGION EXPANSION: planned outer ring, irrigation canals, river corridor and rural belt.
+// These are fictionalised Punjab-inspired locations, not surveyed real-world coordinates.
+const highwayMat=mat(0x252e36,.92),fieldMats=[mat(0x8d9a42),mat(0xa5a64d),mat(0x718b3b),mat(0xb2a65b)];
+// Regional ring road links the city, villages and airport approach.
+road(0,-205,420,14);road(0,205,420,14);road(-205,0,14,420);road(205,0,14,420);
+for(const x of [-205,205])for(const z of [-205,205]){
+ const round=box(world,17,.13,17,x,.04,z,highwayMat);
+}
+// North-south irrigation canal on the western farming belt.
+const canalBank=mat(0x9a9a72),canalWater=new THREE.MeshStandardMaterial({color:0x277e91,roughness:.32,metalness:.12});
+function waterway(x,z,width,length,vertical=true){
+ const bank=box(world,width+5,.28,length,x,-.01,z,canalBank);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(vertical?width:length,vertical?length:width),canalWater);
+ water.rotation.x=-Math.PI/2;water.position.set(x,.15,z);world.add(water);
+ for(const side of [-1,1])box(world,.5,.34,length,x+side*(width/2+2),.04,z,mat(0x777c64));
+ return water;
+}
+waterway(-238,0,11,570,true);
+waterway(-20,-238,9,330,false);
+// Eastern river corridor and bridges, a stylised Sutlej-inspired landscape.
+const riverMat=new THREE.MeshStandardMaterial({color:0x287f9b,roughness:.27,metalness:.1});
+const river=new THREE.Mesh(new THREE.PlaneGeometry(40,620),riverMat);river.rotation.x=-Math.PI/2;river.position.set(284,.04,0);scene.add(river);
+for(const z of [-150,0,150]){
+ box(world,52,.7,13,260,.48,z,mat(0x737b80,.7,.2));
+ for(let side=-1;side<=1;side+=2)box(world,52,.25,.35,260,1.05,z+side*5.7,mat(0xb7c0c3,.45,.25));
+}
+// Rural fields: broad plots, irrigation furrows, farm tracks and small tree rows.
+function farmPlot(x,z,w,d,variant=0){
+ box(world,w,.16,d,x,-.015,z,fieldMats[variant%fieldMats.length]);
+ const rows=Math.max(4,Math.floor(w/7));
+ for(let i=0;i<rows;i++){
+  const rx=x-w/2+3+i*(w-6)/Math.max(1,rows-1);
+  box(world,.12,.12,d-3,rx,.09,z,mat(variant%2?0x667b35:0xc0ad5c));
+ }
+ box(world,w,.12,.7,x,.12,z-d/2,mat(0x9d9868));
+}
+for(const z of [-275,-205,-135,-65,5,75,145]){
+ farmPlot(-285,z,48,48,Math.abs(Math.round(z/70))%4);
+ farmPlot(-170,z,38,42,(Math.abs(Math.round(z/70))+1)%4);
+}
+for(const x of [-125,-55,15,85,155]){
+ farmPlot(x,-278,44,42,Math.abs(Math.round(x/70))%4);
+}
+// Village compounds with flat-roof homes, courtyards, a dairy shed and grain silos.
+const villageNames=[['DHANNA VILLAGE',-270,-120],['RIVERBEND VILLAGE',235,-180],['KISAN NAGAR',-270,125],['CANAL PURA',-165,250]];
+function village(name,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const houseMat=mat(0xd5c3a1),roof=mat(0x9b7657),door=mat(0x354d50);
+ for(let i=0;i<5;i++){
+  const hx=(i%3)*8-8,hz=Math.floor(i/3)*9-4;
+  box(g,6,3.4,6,hx,1.7,hz,houseMat);box(g,6.3,.35,6.3,hx,3.55,hz,roof);
+  box(g,1.1,2,.12,hx,1,hz+3.08,door);
+  box(g,1.2,.9,.12,hx-1.5,2.2,hz+3.1,mat(0x427080,.35));
+ }
+ box(g,17,.18,12,0,.04,13,mat(0x9c956c));
+ const silo=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,6,12),mat(0xd8d0b9));silo.position.set(15,3,0);g.add(silo);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.4,12),mat(0x9c7956));cap.position.set(15,6.7,0);g.add(cap);
+ const sign=signSprite(name,'#ffd889');sign.scale.set(23,5.75,1);sign.position.set(0,9,0);g.add(sign);
+}
+for(const v of villageNames)village(...v);
+// Farm tracks connect the village clusters to the arterial ring.
+for(const z of [-120,125])road(-250,z,85,7);
+road(-165,190,7,110);
+
 // Decorative low-poly cloud clusters; static and inexpensive on mobile.
 const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf0f5f7,roughness:1,transparent:true,opacity:.82});
 for(let i=0;i<(lowMemoryDevice?8:16);i++){const cloud=new THREE.Group();const x=((i*83)%520)-260,z=((i*137)%520)-260,y=48+(i%4)*5;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3.5+(j%2)*1.4,8,6),cloudMaterial);puff.position.set((j-1.5)*3,(j%2)*1.2,Math.sin(j)*1.2);cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
@@ -413,7 +492,46 @@ let quality=0;const levels=['AUTO','LOW','MEDIUM','HIGH','ULTRA'];let renderScal
 let night=false;
 document.getElementById('time').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x8db8d0);scene.fog.color.set(night?0x101b35:0x8db8d0);sun.intensity=night?.22:2.1;sun.color.set(night?0x8ba8ff:0xffe2b5);document.getElementById('time').textContent='TIME: '+(night?'NIGHT':'DAY')};
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
-function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
+
+// Systematic regional atlas: consistent road hierarchy, villages, waterways and player position.
+const atlas=document.getElementById('atlas'),atlasCtx=atlas.getContext('2d'),worldMap=document.getElementById('worldMap');
+const mapAction=document.getElementById('mapAction');
+function drawAtlas(ctx,w,h,playerX,playerZ,mini=false){
+ const scale=w/640,px=x=>(x+320)*scale,py=z=>(z+320)*scale;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#29443a';ctx.fillRect(0,0,w,h);
+ // Agricultural plots across the north and west.
+ ctx.fillStyle='#647b45';for(let z=-300;z<180;z+=66)for(let x=-310;x<-130;x+=60){ctx.fillRect(px(x),py(z),48*scale,48*scale);ctx.strokeStyle='#9aa85b';ctx.lineWidth=Math.max(1,scale*1.4);for(let q=0;q<6;q++){ctx.beginPath();ctx.moveTo(px(x+q*8),py(z+3));ctx.lineTo(px(x+q*8),py(z+44));ctx.stroke();}}
+ ctx.fillStyle='#77864a';for(let x=-145;x<190;x+=68){ctx.fillRect(px(x),py(-310),42*scale,44*scale);}
+ // Main river and canal.
+ ctx.fillStyle='#267e9b';ctx.fillRect(px(264),0,40*scale,h);
+ ctx.fillStyle='#3198ad';ctx.fillRect(px(-243),0,10*scale,h);ctx.fillRect(0,py(-243),w,9*scale);
+ // Coastline and beach.
+ ctx.fillStyle='#c9b17d';ctx.fillRect(0,py(145),w,38*scale);ctx.fillStyle='#087e9b';ctx.fillRect(0,py(183),w,(320-183)*scale);
+ // City streets and planned neighbourhood blocks.
+ ctx.lineCap='square';ctx.strokeStyle='#626b70';ctx.lineWidth=7*scale;
+ for(let i=-2;i<=2;i++){const v=i*64;ctx.beginPath();ctx.moveTo(px(v),py(-180));ctx.lineTo(px(v),py(145));ctx.stroke();ctx.beginPath();ctx.moveTo(px(-180),py(v));ctx.lineTo(px(180),py(v));ctx.stroke();}
+ ctx.strokeStyle='#d9cba6';ctx.lineWidth=12*scale;ctx.beginPath();ctx.moveTo(px(-205),py(-205));ctx.lineTo(px(205),py(-205));ctx.lineTo(px(205),py(205));ctx.lineTo(px(-205),py(205));ctx.closePath();ctx.stroke();
+ ctx.strokeStyle='#323c42';ctx.lineWidth=7*scale;ctx.beginPath();ctx.moveTo(px(-205),py(-205));ctx.lineTo(px(205),py(-205));ctx.lineTo(px(205),py(205));ctx.lineTo(px(-205),py(205));ctx.closePath();ctx.stroke();
+ // Village dots and key city locations.
+ const dot=(x,z,color,r)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(px(x),py(z),Math.max(r*scale,mini?2:4),0,Math.PI*2);ctx.fill()};
+ for(const v of villageNames)dot(v[1],v[2],'#f2d28b',5);
+ dot(-42,-44,'#f2b56b',7);dot(92,-42,'#f2b56b',6);dot(-95,42,'#f2b56b',6);dot(92,95,'#f2b56b',6);
+ dot(220,0,'#8ce6ff',8);dot(42,14,'#9effc0',6);
+ if(playerX!==undefined){dot(playerX,playerZ,'#ff527d',8);ctx.strokeStyle='#fff';ctx.lineWidth=2*scale;ctx.beginPath();ctx.arc(px(playerX),py(playerZ),Math.max(13*scale,mini?5:10),0,Math.PI*2);ctx.stroke();}
+ if(!mini){
+  ctx.fillStyle='#f4e9d4';ctx.font='bold 18px system-ui';ctx.fillText('PUNJAB FARMLAND',px(-300),py(-292));
+  ctx.fillText('CANAL BELT',px(-225),py(290));ctx.fillText('AMRITSAR CITY',px(-80),py(-12));
+  ctx.fillText('AIRPORT',px(200),py(-38));ctx.fillText('RIVER CORRIDOR',px(238),py(-285));
+  ctx.fillText('COASTAL DISTRICT',px(-70),py(208));
+  ctx.font='bold 12px system-ui';ctx.fillStyle='#ffe1aa';
+  for(const v of villageNames)ctx.fillText(v[0],px(v[1])-28,py(v[2])-12);
+ }
+}
+function updateAtlas(){const actor=onFoot?player:car;drawAtlas(atlasCtx,atlas.width,atlas.height,actor.position.x,actor.position.z,false);drawAtlas(mapCtx,mapCanvas.width,mapCanvas.height,actor.position.x,actor.position.z,true);document.getElementById('mapLocation').textContent='AREA: '+(document.getElementById('districtDisplay').textContent.replace('AREA: ','')||'PUNJAB');}
+function openAtlas(){worldMap.classList.add('open');worldMap.setAttribute('aria-hidden','false');updateAtlas();}
+function closeAtlas(){worldMap.classList.remove('open');worldMap.setAttribute('aria-hidden','true');}
+mapAction.addEventListener('click',openAtlas);document.getElementById('closeMap').addEventListener('click',closeAtlas);
+
 
 // Dynamic weather: lightweight rain particle system, optimized for mobile.
 let rainyWeather=false;
@@ -466,7 +584,7 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
  const focus=flightMode?plane:(onFoot?player:car);const angle=flightMode?Math.PI/2+flightHeading:(onFoot?playerHeading:heading);const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const focusWorld=flightMode?plane.getWorldPosition(new THREE.Vector3()):focus.position;const target=focusWorld.clone().add(new THREE.Vector3(0,flightMode?2:onFoot?1.4:2,0));const desired=focusWorld.clone().addScaledVector(forward,flightMode?-22:onFoot?-6:-10).add(new THREE.Vector3(0,flightMode?8+flightAltitude*.15:onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  const place=flightMode?'ABOVE PUNJAB':Math.hypot((onFoot?player:car).position.x-220,(onFoot?player:car).position.z)<65?'AMRITSAR AIRPORT':Math.hypot((onFoot?player:car).position.x+42,(onFoot?player:car).position.z+44)<38?'OLD BAZAAR':Math.hypot((onFoot?player:car).position.x-92,(onFoot?player:car).position.z+42)<42?'HOSPITAL DISTRICT':Math.hypot((onFoot?player:car).position.x+95,(onFoot?player:car).position.z-42)<42?'POLICE HQ':Math.hypot((onFoot?player:car).position.x-42,(onFoot?player:car).position.z-14)<35?'GARAGE DISTRICT':'AMRITSAR OUTSKIRTS';document.getElementById('districtDisplay').textContent='AREA: '+place;
- speedEl.textContent=Math.round(flightMode?flightSpeed:Math.abs(velocity)*3.6).toString();nitroFill.style.width=nitro+'%';drawMap();renderer.render(scene,camera)}
+ speedEl.textContent=Math.round(flightMode?flightSpeed:Math.abs(velocity)*3.6).toString();nitroFill.style.width=nitro+'%';updateAtlas();renderer.render(scene,camera)}
 frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,renderScale));});
 addEventListener('orientationchange',()=>setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)},180));
