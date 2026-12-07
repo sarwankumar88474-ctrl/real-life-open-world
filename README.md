@@ -19,6 +19,9 @@ The long-term goal is a real-geography Punjab world, starting with a small Amrit
 
 Police pursuits, restricted areas, arrest and jail are fictional gameplay systems. Ordinary inter-state travel must not itself trigger arrest.
 
+## Graphics ambition and Android testing
+The long-term visual goal is a premium original open-world experience with detailed vehicles, environments and cinematic effects. This is a development ambition, not a claim of equivalence to GTA VI. The current prototype is much simpler. The graphics button starts on LOW for testing on the user's 4 GB RAM phone and cycles LOW, MEDIUM, HIGH and ULTRA. See [GRAPHICS_PERFORMANCE.md](GRAPHICS_PERFORMANCE.md) for the actual settings and limitations.
+
 ## Device target and performance
 Target Android devices with **6 GB RAM and 128 GB total phone storage**. These are device specifications, not the game's install size. Keep a low-graphics profile for testing on 4 GB RAM devices. Use Godot 4 Compatibility renderer, regional map streaming, LOD, compressed textures and bounded NPC counts.
 
