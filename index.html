@@ -226,7 +226,7 @@ airportAction.onclick=()=>{
  const dDesk=Math.hypot(actor.position.x-220,actor.position.z+2);
  const dPlane=Math.hypot(actor.position.x-228,actor.position.z-27);
  if(dPlane<18&&checkedIn){
-  flightMode=true;car.visible=false;player.visible=false;onFoot=false;flightSpeed=0;flightAltitude=0;flightHeading=0;flightPitch=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);flightHud.style.display='block';airportAction.textContent='LAND / EXIT';airportNotice('WELCOME ABOARD','Use GAS to accelerate, LEFT and RIGHT to steer, and JUMP to climb. BRAKE slows and descends.');return;
+  flightMode=true;setWanted(0);car.visible=false;player.visible=false;onFoot=false;flightSpeed=0;flightAltitude=0;flightHeading=0;flightPitch=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);flightHud.style.display='block';airportAction.textContent='LAND / EXIT';airportNotice('WELCOME ABOARD','Use GAS to accelerate, LEFT and RIGHT to steer, and JUMP to climb. BRAKE slows and descends.');return;
  }
  if(dDesk<34){
   if(!checkedIn){checkedIn=true;airportAction.textContent='AIRPORT';airportNotice('CHECK-IN COMPLETE','Your fictional boarding pass is ready. Go to the parked passenger aircraft.');}
@@ -235,7 +235,7 @@ airportAction.onclick=()=>{
   airportNotice('BOARDING AREA','Move closer to the aircraft to board.');
  }else airportNotice('AMRITSAR AIRPORT','Visit the terminal check-in desks, then go to the aircraft.');
 };
-function reset(){setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
+function reset(){flightMode=false;flightSpeed=0;flightAltitude=0;flightHud.style.display='none';airportAction.textContent='AIRPORT';plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 document.getElementById('reset').onclick=reset;
 let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,q==='LOW'?.8:q==='MEDIUM'?1:1.5));renderer.shadowMap.enabled=q==='ULTRA';renderer.antialias=q!=='LOW';document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
 let night=false;
@@ -258,7 +258,7 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
   flightReadout.textContent='SPEED '+Math.round(flightSpeed)+' • ALT '+Math.round(flightAltitude)+' • GAS TO FLY';
   if(flightAltitude<=.1&&flightSpeed<4){flightPitch=0;plane.position.y=2.2;}
  }
- if(!onFoot){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
+ if(!onFoot&&!flightMode){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else{walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
  for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
  for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
