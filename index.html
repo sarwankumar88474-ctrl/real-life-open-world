@@ -12,8 +12,8 @@
 <body>
 <div id="jail"><div class="panel"><h2>ARRESTED</h2><p>You were caught by the Punjab City Police in this fictional game. Serve your short sentence, then return to the Amritsar Airport starting area.</p><strong id="jailTimer">8</strong><p>SECONDS REMAINING</p></div></div>\n<div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>AMRITSAR DISTRICT • EARLY WEB BUILD</small></div>
- <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -114,6 +114,14 @@ box(airport,6,.22,9,18,1.1,11,mat(0x9ba7ae));
 box(airport,6,.22,9,18,1.1,20,mat(0x9ba7ae));
 const checkinDeskMat=mat(0x176b89);
 const airportSpawn=new THREE.Vector3(220,0,16);
+
+// First repeatable open-world delivery mission and reward economy.
+let gameCash=1000,missionActive=false,missionTarget=new THREE.Vector3(-120,0,128);
+const missionMarker=new THREE.Group();scene.add(missionMarker);missionMarker.position.copy(missionTarget);missionMarker.visible=false;
+const markerRing=new THREE.Mesh(new THREE.TorusGeometry(5,.42,8,28),mat(0x36e6ff,.3,.25));markerRing.rotation.x=Math.PI/2;markerRing.position.y=.35;missionMarker.add(markerRing);
+const markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,9,10),mat(0x35dfff,.25,.15));markerBeam.position.y=5;missionMarker.add(markerBeam);
+function updateCash(){document.getElementById('cashDisplay').textContent='$ '+gameCash.toLocaleString('en-IN')}
+updateCash();
 
 // VORTEX R9: original low-slung red supercar, inspired by the concept artwork.
 const car=new THREE.Group();scene.add(car);
@@ -217,6 +225,10 @@ const airportAction=document.getElementById('airportAction');
 const airportMsg=document.getElementById('airportMsg'),airportTitle=document.getElementById('airportTitle'),airportText=document.getElementById('airportText');
 let airportMessageUntil=0;
 function airportNotice(title,message){airportTitle.textContent=title;airportText.textContent=message;airportMsg.style.display='block';airportMessageUntil=performance.now()+4200;}
+document.getElementById('missionAction').onclick=()=>{
+ if(missionActive){missionActive=false;missionMarker.visible=false;airportNotice('MISSION CANCELLED','You can start another delivery whenever you are ready.');return;}
+ missionActive=true;missionMarker.visible=true;airportNotice('DELIVERY JOB STARTED','Drive or walk to the glowing blue marker in the town. Complete the delivery to earn $500.'); 
+};
 airportAction.onclick=()=>{
  if(flightMode){
   if(flightAltitude>2.5){airportNotice('DESCEND TO LAND','Reduce altitude with BRAKE before landing.');return;}
@@ -260,6 +272,15 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
  }
  if(!onFoot&&!flightMode){if(keys.gas){const boosting=keys.sprint&&nitro>0;velocity=Math.min(velocity+(boosting?42:24)*dt,boosting?78:52);if(boosting)nitro=Math.max(0,nitro-34*dt);else nitro=Math.min(100,nitro+8*dt)}else{nitro=Math.min(100,nitro+13*dt)}if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else if(onFoot){walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
+ if(missionActive){missionMarker.rotation.y+=dt*.8;const actor=onFoot?player:car;if(Math.hypot(actor.position.x-missionTarget.x,actor.position.z-missionTarget.z)<12){missionActive=false;missionMarker.visible=false;gameCash+=500;updateCash();airportNotice('DELIVERY COMPLETE','Job finished! You earned $500. Your balance is n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
+ for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
+ if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
+ const focus=flightMode?plane:(onFoot?player:car);const angle=flightMode?Math.PI/2+flightHeading:(onFoot?playerHeading:heading);const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const focusWorld=flightMode?plane.getWorldPosition(new THREE.Vector3()):focus.position;const target=focusWorld.clone().add(new THREE.Vector3(0,flightMode?2:onFoot?1.4:2,0));const desired=focusWorld.clone().addScaledVector(forward,flightMode?-22:onFoot?-6:-10).add(new THREE.Vector3(0,flightMode?8+flightAltitude*.15:onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+ speedEl.textContent=Math.round(flightMode?flightSpeed:Math.abs(velocity)*3.6).toString();nitroFill.style.width=nitro+'%';drawMap();renderer.render(scene,camera)}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>+gameCash.toLocaleString('en-IN')+'.');}}
  for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
  for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
