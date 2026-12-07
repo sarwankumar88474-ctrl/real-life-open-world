@@ -527,8 +527,8 @@ function drawAtlas(ctx,w,h,playerX,playerZ,mini=false){
   for(const v of villageNames)ctx.fillText(v[0],px(v[1])-28,py(v[2])-12);
  }
 }
-function updateAtlas(){const actor=onFoot?player:car;drawAtlas(atlasCtx,atlas.width,atlas.height,actor.position.x,actor.position.z,false);drawAtlas(mapCtx,mapCanvas.width,mapCanvas.height,actor.position.x,actor.position.z,true);document.getElementById('mapLocation').textContent='AREA: '+(document.getElementById('districtDisplay').textContent.replace('AREA: ','')||'PUNJAB');}
-function openAtlas(){worldMap.classList.add('open');worldMap.setAttribute('aria-hidden','false');updateAtlas();}
+function updateAtlas(){const actor=onFoot?player:car;drawAtlas(mapCtx,mapCanvas.width,mapCanvas.height,actor.position.x,actor.position.z,true);}
+function openAtlas(){worldMap.classList.add('open');worldMap.setAttribute('aria-hidden','false');const actor=onFoot?player:car;drawAtlas(atlasCtx,atlas.width,atlas.height,actor.position.x,actor.position.z,false);updateAtlas();document.getElementById('mapLocation').textContent='AREA: '+(document.getElementById('districtDisplay').textContent.replace('AREA: ','')||'PUNJAB');}
 function closeAtlas(){worldMap.classList.remove('open');worldMap.setAttribute('aria-hidden','true');}
 mapAction.addEventListener('click',openAtlas);document.getElementById('closeMap').addEventListener('click',closeAtlas);
 
