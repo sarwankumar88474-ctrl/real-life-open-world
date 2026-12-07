@@ -13,7 +13,7 @@
 <div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>AMRITSAR DISTRICT • EARLY WEB BUILD</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
  <div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -80,8 +80,19 @@ const keys={gas:false,brake:false,left:false,right:false};const active=new Set()
 document.querySelectorAll('[data-control]').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();keys[k]=true;el.setPointerCapture?.(e.pointerId)};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)});
 addEventListener('keydown',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};if(map[e.code])keys[map[e.code]]=true});
 addEventListener('keyup',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};if(map[e.code])keys[map[e.code]]=false});
-let velocity=0,heading=0;const speedEl=document.getElementById('speed');
-function reset(){velocity=0;heading=0;car.position.set(0,0,14);car.rotation.y=0}
+let velocity=0,heading=0,onFoot=false,playerHeading=0,walkSpeed=0;const speedEl=document.getElementById('speed');
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xc98f68),shirt=mat(0x1977a8),pants=mat(0x202b3c),shoes=mat(0x10151d);
+box(player,.72,.95,.38,0,1.35,0,shirt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);head.position.set(0,2.05,0);player.add(head);
+box(player,.22,.76,.25,-.19,.52,0,pants);box(player,.22,.76,.25,.19,.52,0,pants);
+box(player,.28,.14,.38,-.19,.08,-.04,shoes);box(player,.28,.14,.38,.19,.08,-.04,shoes);
+box(player,.2,.78,.22,-.49,1.38,0,shirt);box(player,.2,.78,.22,.49,1.38,0,shirt);
+player.position.set(2,0,14);player.visible=false;
+const interact=document.getElementById('interact');
+function toggleVehicle(){if(!onFoot){velocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;interact.textContent='ENTER CAR';document.getElementById('carname').textContent='ON FOOT';}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>6){interact.textContent='GET CLOSER';setTimeout(()=>{if(onFoot)interact.textContent='ENTER CAR'},900);return}onFoot=false;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9';}}
+interact.onclick=toggleVehicle;
+function reset(){velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 document.getElementById('reset').onclick=reset;
 let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,q==='LOW'?.8:q==='MEDIUM'?1:1.5));renderer.shadowMap.enabled=q==='ULTRA';renderer.antialias=q!=='LOW';document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
 let night=false;
@@ -89,10 +100,10 @@ document.getElementById('time').onclick=()=>{night=!night;scene.background.set(n
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
 function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);
- const steer=(keys.left?1:0)-(keys.right?1:0);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);
- car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;
- const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));const target=car.position.clone().add(new THREE.Vector3(0,2,0));const desired=car.position.clone().addScaledVector(forward,-10).add(new THREE.Vector3(0,5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);const steer=(keys.left?1:0)-(keys.right?1:0);
+ if(!onFoot){if(keys.gas)velocity=Math.min(velocity+24*dt,52);else if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
+ else{walkSpeed=keys.gas?5.5:keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;velocity=walkSpeed;}
+ const focus=onFoot?player:car;const angle=onFoot?playerHeading:heading;const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const target=focus.position.clone().add(new THREE.Vector3(0,onFoot?1.4:2,0));const desired=focus.position.clone().addScaledVector(forward,onFoot?-6:-10).add(new THREE.Vector3(0,onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  speedEl.textContent=Math.round(Math.abs(velocity)*3.6).toString();drawMap();renderer.render(scene,camera)}
 frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
