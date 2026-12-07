@@ -26,16 +26,29 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db8d0);scene.fog=new THREE.Fog(0x8db8d0,110,330);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
-const sun=new THREE.DirectionalLight(0xffe2b5,2.1);sun.position.set(-65,100,45);scene.add(sun);
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.8));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,1.65));
+const sun=new THREE.DirectionalLight(0xffe2b5,2.5);sun.position.set(-65,100,45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const groundMat=mat(0x557d50),roadMat=mat(0x303943),lineMat=mat(0xe8dfb7),sideMat=mat(0x8d9a83);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(650,650),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(650,650),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 const world=new THREE.Group();scene.add(world);
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
 function road(x,z,w,d){box(world,w,.12,d,x,.01,z,roadMat);const horizontal=w>d;const len=horizontal?w:d;for(let p=-len/2+7;p<len/2-4;p+=13){if(horizontal)box(world,4,.025,.22,x+p,.08,z,lineMat);else box(world,.22,.025,4,x,.08,z+p,lineMat)}}
 for(let i=-2;i<=2;i++){road(0,i*64,360,15);road(i*64,0,15,360)}
+// Raised sidewalk strips and warm street lamps make the town streets read more clearly.
+const sidewalkMat=mat(0x929b98),lampPoleMat=mat(0x34414a,.45,.55),lampGlowMat=new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffb84a,emissiveIntensity:1.5});
+for(let i=-2;i<=2;i++)for(let p=-144;p<=144;p+=48){
+ for(const side of [-1,1]){
+  const z=i*64+side*9.2,x=p;
+  box(world,22,.18,2.1,x,.06,z,sidewalkMat);
+  if(Math.abs(p)<20&&i===0)continue;
+  const pole=new THREE.Group();pole.position.set(x,.0,z+side*1.1);world.add(pole);
+  box(pole,.18,5,.18,0,2.5,0,lampPoleMat);box(pole,1.2,.13,.16,side*.45,4.85,0,lampPoleMat);
+  const bulb=box(pole,.34,.16,.34,side*.92,4.78,0,lampGlowMat);
+  bulb.material=lampGlowMat;
+ }
+}
 // Small Punjab-inspired town blocks; all buildings are procedural placeholders.
 const palettes=[0xc6b69b,0xd6c7ad,0x9eacb1,0xc2a28b,0xaaa6a0,0xd2c7b6];
 for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
@@ -150,7 +163,7 @@ updateCash();
 
 // VORTEX R9: original low-slung red supercar, inspired by the concept artwork.
 const car=new THREE.Group();scene.add(car);
-const paint=mat(0xc90820,.2,.72),darkPaint=mat(0x171c24,.32,.55),glass=mat(0x071725,.12,.45),rubber=mat(0x090b10,.98),chrome=mat(0xb5c4d2,.22,.85),lamp=mat(0xdff7ff,.16,.35);
+const paint=mat(0xc90820,.19,.78),darkPaint=mat(0x171c24,.28,.62),glass=mat(0x071725,.1,.5),rubber=mat(0x090b10,.98),chrome=mat(0xb5c4d2,.18,.9),lamp=new THREE.MeshStandardMaterial({color:0xe9fbff,roughness:.12,metalness:.3,emissive:0x9bdfff,emissiveIntensity:1.6});
 box(car,2.42,.48,4.75,0,.67,0,paint);
 box(car,2.28,.22,1.0,0,.48,-2.22,darkPaint);
 box(car,1.82,.67,2.05,0,1.19,-.22,glass);
@@ -281,7 +294,7 @@ airportAction.onclick=()=>{
 };
 function reset(){flightMode=false;flightSpeed=0;flightAltitude=0;flightHud.style.display='none';airportAction.textContent='AIRPORT';plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
 document.getElementById('reset').onclick=reset;
-let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,q==='LOW'?.8:q==='MEDIUM'?1:1.5));renderer.shadowMap.enabled=q==='ULTRA';renderer.antialias=q!=='LOW';document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
+let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];const ratios={LOW:.8,MEDIUM:1,HIGH:1.25,ULTRA:1.6};renderer.setPixelRatio(Math.min(devicePixelRatio,ratios[q]));renderer.shadowMap.enabled=q!=='LOW';sun.shadow.mapSize.set(q==='ULTRA'?2048:1024,q==='ULTRA'?2048:1024);sun.shadow.needsUpdate=true;renderer.toneMappingExposure=q==='LOW'?1.02:q==='MEDIUM'?1.08:1.15;document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
 let night=false;
 document.getElementById('time').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x8db8d0);scene.fog.color.set(night?0x101b35:0x8db8d0);sun.intensity=night?.22:2.1;sun.color.set(night?0x8ba8ff:0xffe2b5);document.getElementById('time').textContent='TIME: '+(night?'NIGHT':'DAY')};
 const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
