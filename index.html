@@ -58,6 +58,8 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 .mapBottom{font-size:10px;color:#a9dbe5;letter-spacing:1px}
 #mapAction{border-color:#ffd58a;color:#ffe3ac}
 @media(orientation:landscape) and (max-height:520px){#worldMap{gap:5px;padding:6px 12px}.mapTop b{font-size:14px}.mapTop small{font-size:8px}#atlas{width:auto;height:min(66vh,520px)}.mapLegend{font-size:8px}.mapBottom{font-size:8px}}
+/* Premium regional navigation and player status */
+#worldMap{background:linear-gradient(145deg,#0b1720,#182b30 52%,#101a27)}.mapTop b{color:#f3d48a}.mapLegend{letter-spacing:.8px}.stats{border-color:#8de8db66}.stats #healthDisplay{font-weight:800}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ body{background:#17132b}#hud .panel{background:linear-gradient(135deg,#21183ddd,
 <div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>SUNSET DISTRICT • NEON COAST EDITION</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button><button class="ui-btn" id="mapAction">MAP</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas><div id="worldMap" aria-hidden="true"><div class="mapTop"><div><b>PUNJAB REGION</b><small>WORLD NAVIGATION • SCHEMATIC MAP</small></div><button id="closeMap">CLOSE ✕</button></div><canvas id="atlas" width="900" height="900"></canvas><div class="mapLegend"><span><i class="legendRoad"></i> HIGHWAY</span><span><i class="legendWater"></i> RIVER / CANAL</span><span><i class="legendField"></i> FARMLAND</span><span><i class="legendPlayer"></i> YOU</span></div><div class="mapBottom"><span id="mapLocation">AREA: AMRITSAR CITY</span><span> NORTH ↑ </span></div></div>
+ <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="voiceAction">VOICE: OFF</button><button class="ui-btn" id="reset">RESET</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button><button class="ui-btn" id="mapAction">MAP</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas><div id="worldMap" aria-hidden="true"><div class="mapTop"><div><b>PUNJAB REGION</b><small>WORLD NAVIGATION • PUNJAB-INSPIRED REGION</small></div><button id="closeMap">CLOSE ✕</button></div><canvas id="atlas" width="900" height="900"></canvas><div class="mapLegend"><span><i class="legendRoad"></i> HIGHWAY</span><span><i class="legendWater"></i> RIVER / CANAL</span><span><i class="legendField"></i> FARMLAND</span><span><i class="legendRoad"></i> STATE HIGHWAY</span><span><i class="legendPlayer"></i> YOU</span></div><div class="mapBottom"><span id="mapLocation">AREA: AMRITSAR DISTRICT</span><span> NORTH ↑ </span></div></div>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="panel" id="districtDisplay" style="position:absolute;left:12px;top:230px;padding:7px 10px;font-size:10px;color:#bfe9ff">DISTRICT: AMRITSAR</div><div class="hint">Explore the city • Original prototype environment</div>
  <div class="controls">
   <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
@@ -360,6 +362,17 @@ box(car,2.18,.045,2.9,0,.23,0,mat(0x087c9c,.35,.45));
 for(const child of car.children){child.castShadow=true;child.receiveShadow=true;}
 
 car.position.set(0,0,14);
+// Visible collision damage: cracked body panels, scuffed paint and engine smoke.
+const damageGroup=new THREE.Group();car.add(damageGroup);
+const scrapeMat=new THREE.MeshStandardMaterial({color:0x171a20,roughness:.95,metalness:.05,polygonOffset:true,polygonOffsetFactor:-2});
+const dentA=new THREE.Mesh(new THREE.CircleGeometry(.38,7),scrapeMat);dentA.scale.set(1.6,.55,1);dentA.rotation.x=-Math.PI/2;dentA.position.set(-.38,.925,-.72);damageGroup.add(dentA);
+const dentB=new THREE.Mesh(new THREE.CircleGeometry(.25,6),scrapeMat);dentB.scale.set(1.5,.6,1);dentB.rotation.x=-Math.PI/2;dentB.position.set(.5,.925,.55);damageGroup.add(dentB);
+for(let n=0;n<4;n++){const shard=box(damageGroup,.035,.012,.42,-.35+n*.17,.935,-.7+n*.06,chrome);shard.rotation.y=(n-1.5)*.3;}
+damageGroup.visible=false;
+const smokeCount=22,smokePos=new Float32Array(smokeCount*3);for(let i=0;i<smokeCount;i++){smokePos[i*3]=(Math.random()-.5)*.9;smokePos[i*3+1]=Math.random()*1.8;smokePos[i*3+2]=1.45+Math.random()*.5;}
+const smokeGeo=new THREE.BufferGeometry();smokeGeo.setAttribute('position',new THREE.BufferAttribute(smokePos,3));
+const smokeMat=new THREE.PointsMaterial({color:0x55545c,size:.42,transparent:true,opacity:.48,depthWrite:false});
+const engineSmoke=new THREE.Points(smokeGeo,smokeMat);engineSmoke.position.set(0,.8,0);engineSmoke.visible=false;car.add(engineSmoke);
 const keys={gas:false,brake:false,left:false,right:false,sprint:false};const active=new Set();
 // Ask Android browsers for fullscreen landscape after a direct player tap; rotation remains user-controlled if unsupported.
 async function enterLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){airportNotice('LANDSCAPE MODE','Rotate your phone sideways. Fullscreen may be restricted by your browser.');}}document.getElementById('landscapeStart').addEventListener('click',enterLandscape);document.getElementById('fullscreenAction').addEventListener('click',async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}else await enterLandscape()});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenAction').textContent=document.fullscreenElement?'⤢ EXIT FULL':'⛶ FULLSCREEN'});
@@ -375,29 +388,38 @@ runButton.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(e.code==='Space'){jump();e.preventDefault()}if(map[e.code])keys[map[e.code]]=true});
 addEventListener('keyup',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(map[e.code])keys[map[e.code]]=false});
 let velocity=0,heading=0,onFoot=false,playerHeading=0,walkSpeed=0,jumpVelocity=0,groundY=0,walkPhase=0;let nitro=100;let vehicleHealth=100,collisionCooldown=0;const nitroFill=document.getElementById('nitroFill');const speedEl=document.getElementById('speed');
+const skin=mat(0xc98f68),shirt=mat(0x1977a8),pants=mat(0x202b3c),shoes=mat(0x10151d),hair=mat(0x211b1a),eyeMat=mat(0x171b22),belt=mat(0x272b30);
+function capsule(parent,r,len,x,y,z,material){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,3,8),material);m.position.set(x,y,z);parent.add(m);return m;}
+function buildHumanoid(parent,cloth,skinTone=skin,style=0){
+ const g=new THREE.Group();parent.add(g);
+ capsule(g,.29,.47,0,1.23,0,cloth); // natural torso
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.2,8),skinTone);neck.position.y=1.59;g.add(neck);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.205,14,12),skinTone);h.scale.set(1,1.12,.92);h.position.set(0,1.82,0);g.add(h);
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.21,12,8,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.position.set(0,1.91,0);g.add(hairCap);
+ const eyeGeo=new THREE.SphereGeometry(.025,6,5);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(eyeGeo,eyeMat);eye.position.set(side*.075,1.84,-.185);g.add(eye);}
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),skinTone);nose.position.set(0,1.78,-.205);g.add(nose);
+ const legPivots=[],armPivots=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.14,.91,0);g.add(leg);capsule(leg,.105,.45,0,-.28,0,pants);capsule(leg,.11,.12,0,-.59,-.045,shoes);legPivots.push(leg);
+  const arm=new THREE.Group();arm.position.set(side*.32,1.42,0);g.add(arm);capsule(arm,.085,.42,0,-.27,0,cloth);const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),skinTone);hand.position.set(0,-.55,-.01);arm.add(hand);armPivots.push(arm);
+ }
+ const beltMesh=box(g,.49,.075,.32,0,.91,0,belt);
+ return {group:g,legs:legPivots,arms:armPivots};
+}
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xc98f68),shirt=mat(0x1977a8),pants=mat(0x202b3c),shoes=mat(0x10151d);
-box(player,.72,.95,.38,0,1.35,0,shirt);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);head.position.set(0,2.05,0);player.add(head);
-box(player,.22,.76,.25,-.19,.52,0,pants);box(player,.22,.76,.25,.19,.52,0,pants);
-box(player,.28,.14,.38,-.19,.08,-.04,shoes);box(player,.28,.14,.38,.19,.08,-.04,shoes);
-box(player,.2,.78,.22,-.49,1.38,0,shirt);box(player,.2,.78,.22,.49,1.38,0,shirt);
-// Articulated limbs make the player read as a complete character; low-poly for mobile performance.
-const armPivots=[];for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.48,1.72,0);player.add(pivot);box(pivot,.2,.68,.22,0,-.31,0,shirt);armPivots.push(pivot);}
-const legPivots=[];for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.19,.82,0);player.add(pivot);box(pivot,.22,.72,.24,0,-.34,0,pants);box(pivot,.28,.14,.4,0,-.72,-.06,shoes);legPivots.push(pivot);}
+const playerRig=buildHumanoid(player,shirt);const armPivots=playerRig.arms,legPivots=playerRig.legs;
 player.position.set(2,0,14);player.visible=false;
 
-// Lightweight ambient pedestrians and traffic (procedural, not real-world AI).
+// Human-shaped pedestrians with varied outfits, hair and body proportions.
 const npcGroup=new THREE.Group();scene.add(npcGroup);
-const npcMats=[mat(0xd2a16f),mat(0x3978a8),mat(0x9b493d),mat(0x47734e),mat(0x6d568f)];
+const npcMats=[mat(0xd2a16f),mat(0x3978a8),mat(0x9b493d),mat(0x47734e),mat(0x6d568f),mat(0xc0a15e),mat(0x394b55)];
+const skinTones=[mat(0x9b6547),mat(0xc98f68),mat(0xe0ad85),mat(0x81523e)];
 const pedestrians=[];
-for(let i=0;i<10;i++){
- const p=new THREE.Group(),cloth=npcMats[i%npcMats.length],skinNpc=skin;
- box(p,.42,.62,.28,0,1.05,0,cloth);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),skinNpc);h.position.y=1.52;p.add(h);
- box(p,.15,.58,.16,-.12,.38,0,pants);box(p,.15,.58,.16,.12,.38,0,pants);
- p.position.set((i%5)*15-30,0,(Math.floor(i/5))*24-12);npcGroup.add(p);
- pedestrians.push({mesh:p,phase:i*.9,originX:p.position.x,originZ:p.position.z});
+for(let i=0;i<12;i++){
+ const p=new THREE.Group(),rig=buildHumanoid(p,npcMats[i%npcMats.length],skinTones[i%skinTones.length]);
+ p.position.set((i%6)*15-38,0,(Math.floor(i/6))*24-12);npcGroup.add(p);
+ pedestrians.push({mesh:p,legs:rig.legs,arms:rig.arms,phase:i*.9,originX:p.position.x,originZ:p.position.z});
 }
 const trafficGroup=new THREE.Group();scene.add(trafficGroup);const traffic=[];
 function makeTraffic(color,x,z,axis,dir){
@@ -456,7 +478,7 @@ document.getElementById('garageAction').onclick=()=>{
  const actor=onFoot?player:car;
  if(Math.hypot(actor.position.x-garage.position.x,actor.position.z-garage.position.z)>22){airportNotice('GARAGE TOO FAR','Visit the marked GARAGE building near the city centre.');return;}
  if(gameCash<300){airportNotice('NOT ENOUGH CASH','Service costs $300. Complete a delivery mission to earn more.');return;}
- gameCash-=300;vehicleHealth=100;nitro=100;updateCash();document.getElementById('healthDisplay').textContent='VEHICLE: 100%';
+ gameCash-=300;vehicleHealth=100;nitro=100;damageGroup.visible=false;engineSmoke.visible=false;updateCash();document.getElementById('healthDisplay').textContent='VEHICLE: 100%';
  airportNotice('SERVICE COMPLETE','Vehicle repaired and nitro refilled. Paid $300.');
 };
 document.getElementById('missionAction').onclick=()=>{
@@ -505,8 +527,12 @@ function drawAtlas(ctx,w,h,playerX,playerZ,mini=false){
  // Main river and canal.
  ctx.fillStyle='#267e9b';ctx.fillRect(px(264),0,40*scale,h);
  ctx.fillStyle='#3198ad';ctx.fillRect(px(-243),0,10*scale,h);ctx.fillRect(0,py(-243),w,9*scale);
- // Coastline and beach.
- ctx.fillStyle='#c9b17d';ctx.fillRect(0,py(145),w,38*scale);ctx.fillStyle='#087e9b';ctx.fillRect(0,py(183),w,(320-183)*scale);
+ // Southern Punjab agricultural belt replaces the fictional beach/coast.
+ ctx.fillStyle='#71864b';ctx.fillRect(0,py(145),w,(320-145)*scale);
+ ctx.strokeStyle='#a6b76a';ctx.lineWidth=Math.max(1,scale*2);
+ for(let z=165;z<315;z+=22){ctx.beginPath();ctx.moveTo(0,py(z));ctx.lineTo(w,py(z));ctx.stroke();}
+ for(let x=-300;x<320;x+=58){ctx.strokeStyle='#a3a75d';ctx.lineWidth=Math.max(1,scale);ctx.beginPath();ctx.moveTo(px(x),py(150));ctx.lineTo(px(x+8),py(315));ctx.stroke();}
+ // Village link roads and a southbound state highway.
  // City streets and planned neighbourhood blocks.
  ctx.lineCap='square';ctx.strokeStyle='#626b70';ctx.lineWidth=7*scale;
  for(let i=-2;i<=2;i++){const v=i*64;ctx.beginPath();ctx.moveTo(px(v),py(-180));ctx.lineTo(px(v),py(145));ctx.stroke();ctx.beginPath();ctx.moveTo(px(-180),py(v));ctx.lineTo(px(180),py(v));ctx.stroke();}
@@ -519,10 +545,10 @@ function drawAtlas(ctx,w,h,playerX,playerZ,mini=false){
  dot(220,0,'#8ce6ff',8);dot(42,14,'#9effc0',6);
  if(playerX!==undefined){dot(playerX,playerZ,'#ff527d',8);ctx.strokeStyle='#fff';ctx.lineWidth=2*scale;ctx.beginPath();ctx.arc(px(playerX),py(playerZ),Math.max(13*scale,mini?5:10),0,Math.PI*2);ctx.stroke();}
  if(!mini){
-  ctx.fillStyle='#f4e9d4';ctx.font='bold 18px system-ui';ctx.fillText('PUNJAB FARMLAND',px(-300),py(-292));
+  ctx.fillStyle='#f4e9d4';ctx.font='bold 18px system-ui';ctx.fillText('MAJHA FARM BELT',px(-300),py(-292));
   ctx.fillText('CANAL BELT',px(-225),py(290));ctx.fillText('AMRITSAR CITY',px(-80),py(-12));
-  ctx.fillText('AIRPORT',px(200),py(-38));ctx.fillText('RIVER CORRIDOR',px(238),py(-285));
-  ctx.fillText('COASTAL DISTRICT',px(-70),py(208));
+  ctx.fillText('SRI GURU RAM DASS JI AIRPORT*',px(200),py(-38));ctx.fillText('RAVI RIVER CORRIDOR',px(238),py(-285));
+  ctx.fillText('MALWA FARM BELT',px(-70),py(208));
   ctx.font='bold 12px system-ui';ctx.fillStyle='#ffe1aa';
   for(const v of villageNames)ctx.fillText(v[0],px(v[1])-28,py(v[2])-12);
  }
@@ -575,11 +601,18 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
  if(!onFoot&&!flightMode){if(keys.gas){const boosting=keys.sprint&&nitro>0;velocity=Math.min(velocity+(boosting?42:24)*dt,boosting?78:52);if(boosting)nitro=Math.max(0,nitro-34*dt);else nitro=Math.min(100,nitro+8*dt)}else{nitro=Math.min(100,nitro+13*dt)}if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
  else if(onFoot){walkSpeed=keys.brake?-3:(keys.sprint?9:(keys.gas?5.5:0));playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;for(let i=0;i<2;i++){legPivots[i].rotation.x=Math.sin(walkPhase+(i*Math.PI))*Math.min(0.65,Math.abs(walkSpeed)*.075);armPivots[i].rotation.x=-legPivots[i].rotation.x*.8;}player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
  if(missionActive){missionMarker.rotation.y+=dt*.8;const actor=onFoot?player:car;if(Math.hypot(actor.position.x-missionTarget.x,actor.position.z-missionTarget.z)<12){missionActive=false;missionMarker.visible=false;gameCash+=500;updateCash();document.getElementById('missionAction').textContent='MISSION';airportNotice('DELIVERY COMPLETE','You earned $500. Balance: $ '+gameCash.toLocaleString('en-IN'));sayGame('Delivery complete. You earned five hundred dollars.');}}
- for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
+ for(const n of pedestrians){n.phase+=dt*.9;const stride=Math.sin(n.phase*2.2)*.24;n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));for(let q=0;q<2;q++){n.legs[q].rotation.x=stride*(q===0?1:-1);n.arms[q].rotation.x=-stride*(q===0?1:-1)*.65;}}
  if(collisionCooldown>0)collisionCooldown=Math.max(0,collisionCooldown-dt);
  if(!onFoot&&!flightMode&&collisionCooldown<=0&&vehicleHealth>0){
-  for(const t of traffic){if(Math.hypot(car.position.x-t.mesh.position.x,car.position.z-t.mesh.position.z)<2.4){vehicleHealth=Math.max(0,vehicleHealth-12);velocity*=.45;collisionCooldown=1.4;document.getElementById('healthDisplay').textContent='VEHICLE: '+Math.round(vehicleHealth)+'%';airportNotice('VEHICLE DAMAGED','Visit the GARAGE for repairs. Service costs $300.');break;}}
+  for(const t of traffic){if(Math.hypot(car.position.x-t.mesh.position.x,car.position.z-t.mesh.position.z)<2.8){
+   vehicleHealth=Math.max(0,vehicleHealth-14);velocity*=.38;collisionCooldown=1.25;
+   damageGroup.visible=vehicleHealth<100;engineSmoke.visible=vehicleHealth<58;
+   document.getElementById('healthDisplay').textContent='VEHICLE: '+Math.round(vehicleHealth)+'%';
+   airportNotice(vehicleHealth<40?'HEAVY DAMAGE':'VEHICLE DAMAGED',vehicleHealth<40?'Engine badly damaged. Drive carefully to the garage for repairs.':'Impact dented the body and scratched the paint. Garage repairs cost $300.');
+   break;
+  }}
  }
+ if(engineSmoke.visible){const a=smokeGeo.attributes.position;for(let i=0;i<smokeCount;i++){const k=i*3;a.array[k+1]+=.55*dt;if(a.array[k+1]>3){a.array[k+1]=0;a.array[k]=(Math.random()-.5)*.9;a.array[k+2]=1.4+Math.random()*.4;}}a.needsUpdate=true;}
  for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
  const focus=flightMode?plane:(onFoot?player:car);const angle=flightMode?Math.PI/2+flightHeading:(onFoot?playerHeading:heading);const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const focusWorld=flightMode?plane.getWorldPosition(new THREE.Vector3()):focus.position;const target=focusWorld.clone().add(new THREE.Vector3(0,flightMode?2:onFoot?1.4:2,0));const desired=focusWorld.clone().addScaledVector(forward,flightMode?-22:onFoot?-6:-10).add(new THREE.Vector3(0,flightMode?8+flightAltitude*.15:onFoot?3.2:5.4,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
