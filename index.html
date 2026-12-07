@@ -14,7 +14,8 @@
 </head>
 <body>
 <div id="rotatePrompt"><div class="panel"><span class="phone">↻</span><h2>LANDSCAPE MODE</h2><p>Rotate your phone sideways for the full-screen driving controls and wider game view.</p><button id="landscapeStart">START LANDSCAPE</button></div></div>
-<div id="jail"><div class="panel"><h2>ARRESTED</h2><p>You were caught by the Punjab City Police in this fictional game. Serve your short sentence, then return to the Amritsar Airport starting area.</p><strong id="jailTimer">8</strong><p>SECONDS REMAINING</p></div></div>\n<div id="hud">
+<div id="jail"><div class="panel"><h2>ARRESTED</h2><p>You were caught by the Punjab City Police in this fictional game. Serve your short sentence, then return to the Amritsar Airport starting area.</p><strong id="jailTimer">8</strong><p>SECONDS REMAINING</p></div></div>
+<div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>AMRITSAR DISTRICT • EARLY WEB BUILD</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
  <div class="actions"><button class="ui-btn" id="quality">GRAPHICS: LOW</button><button class="ui-btn" id="time">TIME: DAY</button><button class="ui-btn" id="weatherAction">WEATHER: CLEAR</button><button class="ui-btn" id="interact">EXIT CAR</button><button class="ui-btn" id="wanted">WANTED: 0</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="missionAction">MISSION</button><button class="ui-btn" id="garageAction">GARAGE</button><button class="ui-btn" id="reset">RESET</button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas>
@@ -68,6 +69,9 @@ for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
   for(let floor=1;floor<Math.max(2,Math.floor(h/3));floor++)for(let side=-1;side<=1;side+=2)box(world,1.15,1.1,.08,x+side*2.0,floor*2.4,z-depth/2-.05,mat(0x31556a,.35));
  }
 }
+// Decorative low-poly cloud clusters; static and inexpensive on mobile.
+const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf0f5f7,roughness:1,transparent:true,opacity:.82});
+for(let i=0;i<16;i++){const cloud=new THREE.Group();const x=((i*83)%520)-260,z=((i*137)%520)-260,y=48+(i%4)*5;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3.5+(j%2)*1.4,8,6),cloudMaterial);puff.position.set((j-1.5)*3,(j%2)*1.2,Math.sin(j)*1.2);cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
 // A few trees along the outskirts.
 for(let i=0;i<65;i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
 // AMRITSAR AIRPORT-inspired starter hub (fictional, low-poly placeholder).
@@ -209,7 +213,11 @@ const keys={gas:false,brake:false,left:false,right:false,sprint:false};const act
 document.getElementById('landscapeStart').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){/* Browser may require manual rotation; the prompt explains it. */}});
 function releaseControls(){for(const k of Object.keys(keys))keys[k]=false;runButton.classList.remove('is-on');runButton.setAttribute('aria-pressed','false');runButton.textContent='RUN';}
 addEventListener('blur',releaseControls);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControls()});
-document.querySelectorAll('[data-control]:not([data-control="sprint"])').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();keys[k]=true;el.setPointerCapture?.(e.pointerId)};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)});\n// RUN is a tap-to-toggle boost on touchscreens; keyboard Shift remains hold-to-boost.\nconst runButton=document.querySelector('[data-control="sprint"]');\nrunButton.setAttribute('aria-pressed','false');\nrunButton.addEventListener('click',e=>{e.preventDefault();keys.sprint=!keys.sprint;runButton.classList.toggle('is-on',keys.sprint);runButton.setAttribute('aria-pressed',String(keys.sprint));runButton.textContent=keys.sprint?'RUN ON':'RUN';});
+document.querySelectorAll('[data-control]:not([data-control="sprint"])').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();keys[k]=true;el.setPointerCapture?.(e.pointerId)};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)});
+// RUN is a tap-to-toggle boost on touchscreens; keyboard Shift remains hold-to-boost.
+const runButton=document.querySelector('[data-control="sprint"]');
+runButton.setAttribute('aria-pressed','false');
+runButton.addEventListener('click',e=>{e.preventDefault();keys.sprint=!keys.sprint;runButton.classList.toggle('is-on',keys.sprint);runButton.setAttribute('aria-pressed',String(keys.sprint));runButton.textContent=keys.sprint?'RUN ON':'RUN';});
 addEventListener('keydown',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(e.code==='Space'){jump();e.preventDefault()}if(map[e.code])keys[map[e.code]]=true});
 addEventListener('keyup',e=>{const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};if(map[e.code])keys[map[e.code]]=false});
 let velocity=0,heading=0,onFoot=false,playerHeading=0,walkSpeed=0,jumpVelocity=0,groundY=0,walkPhase=0;let nitro=100;let vehicleHealth=100,collisionCooldown=0;const nitroFill=document.getElementById('nitroFill');const speedEl=document.getElementById('speed');
@@ -342,6 +350,10 @@ document.getElementById('weatherAction').onclick=()=>{
  airportNotice(rainyWeather?'RAIN STARTED':'WEATHER CLEAR',rainyWeather?'Rain is falling across the city.':'The rain has stopped.');
 };
 
+// Visible startup diagnostics instead of a silent black screen.
+function showGameError(message){let panel=document.getElementById('gameError');if(!panel){panel=document.createElement('div');panel.id='gameError';panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:18px;border:1px solid #ff6474;border-radius:14px;background:#160d18;color:white;font:14px system-ui;white-space:pre-wrap';document.body.appendChild(panel);}panel.textContent='GAME STARTUP ERROR: '+String(message)+' | Refresh the page or select LOW graphics.';}
+addEventListener('error',e=>showGameError(e.message||'Unknown browser error'));
+addEventListener('unhandledrejection',e=>showGameError(e.reason?.message||e.reason||'Module loading failed'));
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);
  if(rainyWeather){const actor=onFoot?player:car;for(let i=0;i<rainCount;i++){const j=i*3;rainPositions[j]+=actor.position.x-rainPoints.position.x;rainPositions[j+1]-=34*dt;rainPositions[j+2]+=actor.position.z-rainPoints.position.z;if(rainPositions[j+1]<0){rainPositions[j]=(Math.random()-.5)*150;rainPositions[j+1]=55+Math.random()*15;rainPositions[j+2]=(Math.random()-.5)*150;}}rainPoints.position.x=actor.position.x;rainPoints.position.z=actor.position.z;rainGeometry.attributes.position.needsUpdate=true;}if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
