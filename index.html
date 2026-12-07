@@ -82,13 +82,13 @@ box(plane,12,.28,3,0,.15,-12,wingMat);
 box(plane,13,.25,4,0,-.1,12,wingMat);
 for(const side of [-1,1]){
  const engine=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,3,12),engineMat);engine.rotation.z=Math.PI/2;engine.position.set(side*7,-1,-1);plane.add(engine);
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x090b10));wheel.rotation.z=Math.PI/2;wheel.position.set(side*2,-1.8,7);plane.add(wheel);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*2,-1.8,7);plane.add(wheel);
 }
 box(plane,1.1,2,3,0,.1,-15,wingMat);
 box(plane,4,.25,5,0,-.2,-14,wingMat);
 // Airfield lights and a prominent welcome sign.
 for(let x=-82;x<=82;x+=18){box(airport,.22,1.4,.22,x,.7,43,mat(0xd8e8ed));}
-box(airport,18,3,.6,0,3,-42,mat(0x172b45));
+box(airport,18,3,.6,0,3,-42,policeDark);
 box(airport,17,2.4,.12,0,3,-41.65,mat(0x176a8b));
 // Open-front terminal concourse with check-in desks, seating, gates and departure board.
 const concourseFloor=box(airport,62,.18,18,0,.16,-2,mat(0xb8b9b1));
@@ -114,14 +114,15 @@ box(airport,6,.22,9,18,1.1,11,mat(0x9ba7ae));
 box(airport,6,.22,9,18,1.1,20,mat(0x9ba7ae));
 const checkinDeskMat=mat(0x176b89);
 const airportSpawn=new THREE.Vector3(220,0,16);
-
-// First repeatable open-world delivery mission and reward economy.
+ 
+// First repeatable delivery mission and in-game cash reward.
 let gameCash=1000,missionActive=false,missionTarget=new THREE.Vector3(-120,0,128);
 const missionMarker=new THREE.Group();scene.add(missionMarker);missionMarker.position.copy(missionTarget);missionMarker.visible=false;
 const markerRing=new THREE.Mesh(new THREE.TorusGeometry(5,.42,8,28),mat(0x36e6ff,.3,.25));markerRing.rotation.x=Math.PI/2;markerRing.position.y=.35;missionMarker.add(markerRing);
 const markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,9,10),mat(0x35dfff,.25,.15));markerBeam.position.y=5;missionMarker.add(markerBeam);
 function updateCash(){document.getElementById('cashDisplay').textContent='$ '+gameCash.toLocaleString('en-IN')}
 updateCash();
+
 
 // VORTEX R9: original low-slung red supercar, inspired by the concept artwork.
 const car=new THREE.Group();scene.add(car);
@@ -226,7 +227,53 @@ const airportMsg=document.getElementById('airportMsg'),airportTitle=document.get
 let airportMessageUntil=0;
 function airportNotice(title,message){airportTitle.textContent=title;airportText.textContent=message;airportMsg.style.display='block';airportMessageUntil=performance.now()+4200;}
 document.getElementById('missionAction').onclick=()=>{
- if(missionActive){missionMarker.rotation.y+=dt*.8;const actor=onFoot?player:car;if(Math.hypot(actor.position.x-missionTarget.x,actor.position.z-missionTarget.z)<12){missionActive=false;missionMarker.visible=false;gameCash+=500;updateCash();airportNotice('DELIVERY COMPLETE','Job finished! You earned $500. Your balance is $ '+gameCash.toLocaleString('en-IN'));}}
+ if(missionActive){missionActive=false;missionMarker.visible=false;document.getElementById('missionAction').textContent='MISSION';airportNotice('MISSION CANCELLED','You can start another delivery whenever you are ready.');return;}
+ missionActive=true;missionMarker.visible=true;document.getElementById('missionAction').textContent='CANCEL JOB';airportNotice('DELIVERY JOB STARTED','Reach the glowing blue marker in the town to earn $500.');
+};
+airportAction.onclick=()=>{
+ if(flightMode){
+  if(flightAltitude>2.5){airportNotice('DESCEND TO LAND','Reduce altitude with BRAKE before landing.');return;}
+  flightMode=false;flightSpeed=0;flightAltitude=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;car.position.copy(airportSpawn);onFoot=false;player.visible=false;flightHud.style.display='none';airportAction.textContent='AIRPORT';airportNotice('FLIGHT COMPLETE','Aircraft parked. You are back at the airport.');return;
+ }
+ const actor=onFoot?player:car;
+ const dDesk=Math.hypot(actor.position.x-220,actor.position.z+2);
+ const dPlane=Math.hypot(actor.position.x-228,actor.position.z-27);
+ if(dPlane<18&&checkedIn){
+  flightMode=true;setWanted(0);car.visible=false;player.visible=false;onFoot=false;flightSpeed=0;flightAltitude=0;flightHeading=0;flightPitch=0;plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);flightHud.style.display='block';airportAction.textContent='LAND / EXIT';airportNotice('WELCOME ABOARD','Use GAS to accelerate, LEFT and RIGHT to steer, and JUMP to climb. BRAKE slows and descends.');return;
+ }
+ if(dDesk<34){
+  if(!checkedIn){checkedIn=true;airportAction.textContent='AIRPORT';airportNotice('CHECK-IN COMPLETE','Your fictional boarding pass is ready. Go to the parked passenger aircraft.');}
+  else airportNotice('CHECK-IN COMPLETE','Your boarding pass is ready. Find the passenger aircraft on the apron.');
+ }else if(Math.hypot(actor.position.x-228,actor.position.z-27)<38&&checkedIn){
+  airportNotice('BOARDING AREA','Move closer to the aircraft to board.');
+ }else airportNotice('AMRITSAR AIRPORT','Visit the terminal check-in desks, then go to the aircraft.');
+};
+function reset(){flightMode=false;flightSpeed=0;flightAltitude=0;flightHud.style.display='none';airportAction.textContent='AIRPORT';plane.position.set(8,2.2,27);plane.rotation.set(0,Math.PI/2,0);car.visible=true;setWanted(0);velocity=0;heading=0;playerHeading=0;onFoot=false;player.visible=false;car.visible=true;car.position.set(0,0,14);car.rotation.y=0;player.position.set(2,0,14);jumpVelocity=0;walkPhase=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9'}
+document.getElementById('reset').onclick=reset;
+let quality=0;const levels=['LOW','MEDIUM','HIGH','ULTRA'];function applyQuality(){const q=levels[quality];renderer.setPixelRatio(Math.min(devicePixelRatio,q==='LOW'?.8:q==='MEDIUM'?1:1.5));renderer.shadowMap.enabled=q==='ULTRA';renderer.antialias=q!=='LOW';document.getElementById('quality').textContent='GRAPHICS: '+q}document.getElementById('quality').onclick=()=>{quality=(quality+1)%4;applyQuality()};applyQuality();
+let night=false;
+document.getElementById('time').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x8db8d0);scene.fog.color.set(night?0x101b35:0x8db8d0);sun.intensity=night?.22:2.1;sun.color.set(night?0x8ba8ff:0xffe2b5);document.getElementById('time').textContent='TIME: '+(night?'NIGHT':'DAY')};
+const mapCanvas=document.getElementById('minimap'),mapCtx=mapCanvas.getContext('2d');
+function drawMap(){const w=mapCanvas.width,h=mapCanvas.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#243c35';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#66717b';mapCtx.lineWidth=8;for(let i=-2;i<=2;i++){const p=116+i*38;mapCtx.beginPath();mapCtx.moveTo(p,0);mapCtx.lineTo(p,h);mapCtx.stroke();mapCtx.beginPath();mapCtx.moveTo(0,p);mapCtx.lineTo(w,p);mapCtx.stroke()}const px=Math.max(8,Math.min(w-8,w/2-car.position.x*1.2)),py=Math.max(8,Math.min(h-8,h/2-car.position.z*1.2));mapCtx.fillStyle='#ff4055';mapCtx.beginPath();mapCtx.arc(px,py,7,0,Math.PI*2);mapCtx.fill();mapCtx.strokeStyle='#fff';mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(px,py);mapCtx.lineTo(px-Math.sin(heading)*17,py-Math.cos(heading)*17);mapCtx.stroke()}
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
+ if(flightMode){
+  if(keys.gas)flightSpeed=Math.min(85,flightSpeed+18*dt);else if(keys.brake)flightSpeed=Math.max(0,flightSpeed-24*dt);else flightSpeed=Math.max(0,flightSpeed-2*dt);
+  flightHeading+=steer*dt*(flightSpeed>8?0.65:0.25);
+  if(keys.gas&&flightSpeed>32)flightPitch=Math.min(.42,flightPitch+dt*.28);
+  if(keys.brake)flightPitch=Math.max(-.25,flightPitch-dt*.35);
+  flightAltitude=Math.max(0,Math.min(65,flightAltitude+Math.sin(flightPitch)*flightSpeed*dt*.22));
+  if(flightSpeed<8)flightPitch*=.98;
+  plane.position.x-=Math.cos(flightHeading)*flightSpeed*dt*.12;
+  plane.position.z-=Math.sin(flightHeading)*flightSpeed*dt*.12;
+  plane.position.y=2.2+flightAltitude;
+  plane.rotation.set(-flightPitch,Math.PI/2+flightHeading,0);
+  flightReadout.textContent='SPEED '+Math.round(flightSpeed)+' • ALT '+Math.round(flightAltitude)+' • GAS TO FLY';
+  if(flightAltitude<=.1&&flightSpeed<4){flightPitch=0;plane.position.y=2.2;}
+ }
+ if(!onFoot&&!flightMode){if(keys.gas){const boosting=keys.sprint&&nitro>0;velocity=Math.min(velocity+(boosting?42:24)*dt,boosting?78:52);if(boosting)nitro=Math.max(0,nitro-34*dt);else nitro=Math.min(100,nitro+8*dt)}else{nitro=Math.min(100,nitro+13*dt)}if(keys.brake)velocity=Math.max(velocity-38*dt,-10);else velocity*=Math.pow(.985,dt*60);if(Math.abs(velocity)>.5)heading+=steer*dt*(1.8*Math.min(1,Math.abs(velocity)/12))*(velocity>=0?1:-1);car.rotation.y=heading;car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;}
+ else if(onFoot){walkSpeed=keys.gas?(keys.sprint?9:5.5):keys.brake?-3:0;playerHeading+=steer*dt*2.1;player.rotation.y=playerHeading;player.position.x-=Math.sin(playerHeading)*walkSpeed*dt;player.position.z-=Math.cos(playerHeading)*walkSpeed*dt;walkPhase+=Math.abs(walkSpeed)*dt*1.7;player.position.y+=jumpVelocity*dt;jumpVelocity-=18*dt;if(player.position.y<groundY){player.position.y=groundY;jumpVelocity=0}velocity=walkSpeed;}
+ if(missionActive){missionMarker.rotation.y+=dt*.8;const actor=onFoot?player:car;if(Math.hypot(actor.position.x-missionTarget.x,actor.position.z-missionTarget.z)<12){missionActive=false;missionMarker.visible=false;gameCash+=500;updateCash();document.getElementById('missionAction').textContent='MISSION';airportNotice('DELIVERY COMPLETE','You earned $500. Balance: $ '+gameCash.toLocaleString('en-IN'));}}
  for(const n of pedestrians){n.phase+=dt*(.8+(n.phase%1));n.mesh.position.x=n.originX+Math.sin(n.phase*.55)*2.4;n.mesh.position.z=n.originZ+Math.cos(n.phase*.55)*2.4;n.mesh.rotation.y=Math.atan2(Math.cos(n.phase*.55),-Math.sin(n.phase*.55));}
  for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
