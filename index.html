@@ -82,13 +82,13 @@ box(plane,12,.28,3,0,.15,-12,wingMat);
 box(plane,13,.25,4,0,-.1,12,wingMat);
 for(const side of [-1,1]){
  const engine=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,3,12),engineMat);engine.rotation.z=Math.PI/2;engine.position.set(side*7,-1,-1);plane.add(engine);
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*2,-1.8,7);plane.add(wheel);
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x090b10));wheel.rotation.z=Math.PI/2;wheel.position.set(side*2,-1.8,7);plane.add(wheel);
 }
 box(plane,1.1,2,3,0,.1,-15,wingMat);
 box(plane,4,.25,5,0,-.2,-14,wingMat);
 // Airfield lights and a prominent welcome sign.
 for(let x=-82;x<=82;x+=18){box(airport,.22,1.4,.22,x,.7,43,mat(0xd8e8ed));}
-box(airport,18,3,.6,0,3,-42,policeDark);
+box(airport,18,3,.6,0,3,-42,mat(0x172b45));
 box(airport,17,2.4,.12,0,3,-41.65,mat(0x176a8b));
 // Open-front terminal concourse with check-in desks, seating, gates and departure board.
 const concourseFloor=box(airport,62,.18,18,0,.16,-2,mat(0xb8b9b1));
