@@ -414,11 +414,27 @@ for(let i=0;i<12;i++){
 }
 const trafficGroup=new THREE.Group();scene.add(trafficGroup);const traffic=[];
 function makeTraffic(color,x,z,axis,dir){
- const g=new THREE.Group(),bodyMat=mat(color,.38,.18);
- box(g,1.55,.48,3.1,0,.58,0,bodyMat);box(g,1.35,.5,1.35,0,1.02,-.15,glass);
- for(const side of [-1,1])for(const wz of [-.95,.95]){
-  const wh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.18,10),rubber);wh.rotation.z=Math.PI/2;wh.position.set(side*.79,.34,wz);g.add(wh);
+ const g=new THREE.Group(),bodyMat=mat(color,.32,.28),trim=mat(0x202a32,.4,.35),windowMat=mat(0x172d3b,.18,.45);
+ // Distinct hood, cabin, roof and rear deck give each traffic car a proper road-car silhouette.
+ box(g,1.72,.42,3.35,0,.62,0,bodyMat);
+ box(g,1.58,.18,1.05,0,.82,-1.12,bodyMat);
+ box(g,1.5,.18,.92,0,.82,1.18,bodyMat);
+ box(g,1.42,.58,1.62,0,1.08,-.02,windowMat);
+ box(g,1.48,.12,.78,0,1.4,-.04,bodyMat);
+ box(g,1.62,.14,.18,0,.48,-1.72,trim);box(g,1.62,.14,.18,0,.48,1.72,trim);
+ box(g,.52,.12,.08,0,.72,-1.79,trim);
+ for(const side of [-1,1]){
+  box(g,.08,.22,.48,side*.87,.9,-.15,windowMat);
+  box(g,.08,.22,.48,side*.87,.9,.45,windowMat);
+  box(g,.08,.13,.38,side*.88,.66,-1.48,mat(0xf4f2d6,.2,.1));
+  box(g,.08,.13,.38,side*.88,.66,1.48,mat(0xff3949,.25,.1));
+  box(g,.12,.2,2.25,side*.88,.55,0,trim);
+  for(const wz of [-1.12,1.12]){
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,12),rubber);tire.rotation.z=Math.PI/2;tire.position.set(side*.9,.38,wz);g.add(tire);
+   const rim=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,10),chrome);rim.rotation.z=Math.PI/2;rim.position.copy(tire.position);g.add(rim);
+  }
  }
+ const grille=box(g,.62,.2,.06,0,.55,-1.78,trim);
  g.position.set(x,0,z);trafficGroup.add(g);traffic.push({mesh:g,axis,dir,speed:5+traffic.length*1.3});
 }
 makeTraffic(0x2879bd,-145,-64,'x',1);makeTraffic(0xe0bd36,115,64,'x',-1);
