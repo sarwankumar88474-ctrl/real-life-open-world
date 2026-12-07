@@ -81,6 +81,21 @@ canvas{touch-action:none}
  #lookHint{top:50%;font-size:8px}
 }
 @media(orientation:portrait) and (max-width:900px){.actions,.game-menu{display:none!important}}
+
+/* Context-sensitive driving and pedestrian HUD */
+#interact[hidden]{display:none!important}
+#contextControls .control{transition:opacity .16s,transform .16s,background .16s}
+#contextControls.walk-mode .gas{background:linear-gradient(180deg,#237fba,#14517d);font-size:12px}
+#contextControls.walk-mode .brake{background:linear-gradient(180deg,#5c6479,#343d54);font-size:11px}
+#contextControls.walk-mode .jump{background:linear-gradient(180deg,#7756c5,#46327d)}
+#contextControls.drive-mode .gas{background:linear-gradient(180deg,#16a58e,#086557);font-size:13px}
+#contextControls.drive-mode .brake{background:linear-gradient(180deg,#c24c4c,#792d36);font-size:12px}
+#contextControls.walk-mode .sprint{background:linear-gradient(180deg,#d18b2c,#8a5015)}
+#contextControls .control:active,#contextControls .control.is-on{transform:translateY(2px) scale(.96);filter:brightness(1.25)}
+#speedPanel.walk-hidden{display:none}
+#carname.walk-label{display:none}
+#healthDisplay.walk-label,.nitro-wrap.walk-label{display:none}
+@media(orientation:landscape) and (max-height:520px){#contextControls{bottom:8px}.control{width:58px;height:54px}.control.gas{height:66px}}
 </style>
 </head>
 <body>
@@ -89,11 +104,11 @@ canvas{touch-action:none}
 <div id="hud">
  <div class="brand panel"><strong>REAL LIFE: OPEN WORLD</strong><small>PUNJAB REGION • OPEN WORLD EDITION</small></div>
  <div class="stats panel"><b id="speed">0</b><small>KM/H</small><small id="carname">VORTEX R9</small><small id="cashDisplay" style="color:#8dffb2;margin-top:4px">$ 1,000</small><small id="healthDisplay" style="color:#ffcf79">VEHICLE: 100%</small><div class="nitro-wrap"><small>NITRO · SHIFT / RUN</small><div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div></div></div>
- <div class="actions"><button class="ui-btn primary-action" id="menuAction">☰ MENU</button><button class="ui-btn primary-action" id="interact">EXIT VEHICLE</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="mapAction">WORLD MAP</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button></div><div id="gameMenu" class="game-menu"><div class="menu-heading">GAME MENU <button id="menuClose">✕</button></div><button class="ui-btn" id="missionAction">START DELIVERY</button><button class="ui-btn" id="garageAction">VEHICLE SERVICE</button><button class="ui-btn" id="voiceAction">VOICE GUIDE: OFF</button><button class="ui-btn" id="reset">RESTART AT AIRPORT</button></div><div hidden id="legacyControls"><button id="quality"></button><button id="time"></button><button id="weatherAction"></button><button id="wanted"></button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas><div id="worldMap" aria-hidden="true"><div class="mapTop"><div><b>PUNJAB REGION</b><small>REGIONAL ATLAS • MAJHA / DOABA / MALWA</small></div><button id="closeMap">CLOSE ✕</button></div><canvas id="atlas" width="900" height="900"></canvas><div class="mapLegend"><span><i class="legendRoad"></i> STATE HIGHWAY</span><span><i class="legendWater"></i> RIVER / CANAL</span><span><i class="legendField"></i> FARMLAND</span><span><i class="legendRoad"></i> DISTRICT ROAD</span><span><i class="legendPlayer"></i> YOU</span></div><div id="routeChoices" class="routeChoices"><button data-dest="airport">AIRPORT</button><button data-dest="bazaar">OLD BAZAAR</button><button data-dest="hospital">HOSPITAL</button><button data-dest="police">POLICE HQ</button><button data-dest="garage">GARAGE</button><button data-dest="clear">CLEAR ROUTE</button></div><div class="mapBottom"><span id="mapLocation">AREA: AMRITSAR DISTRICT</span><span id="routeReadout">NO DESTINATION • NORTH ↑</span></div></div>
+ <div class="actions"><button class="ui-btn primary-action" id="menuAction">☰ MENU</button><button class="ui-btn primary-action" id="interact" hidden>ENTER CAR</button><button class="ui-btn" id="airportAction">AIRPORT</button><button class="ui-btn" id="mapAction">WORLD MAP</button><button class="ui-btn" id="fullscreenAction">⛶ FULLSCREEN</button></div><div id="gameMenu" class="game-menu"><div class="menu-heading">GAME MENU <button id="menuClose">✕</button></div><button class="ui-btn" id="missionAction">START DELIVERY</button><button class="ui-btn" id="garageAction">VEHICLE SERVICE</button><button class="ui-btn" id="voiceAction">VOICE GUIDE: OFF</button><button class="ui-btn" id="reset">RESTART AT AIRPORT</button></div><div hidden id="legacyControls"><button id="quality"></button><button id="time"></button><button id="weatherAction"></button><button id="wanted"></button></div><canvas id="minimap" width="232" height="232" aria-label="Mini map"></canvas><div id="worldMap" aria-hidden="true"><div class="mapTop"><div><b>PUNJAB REGION</b><small>REGIONAL ATLAS • MAJHA / DOABA / MALWA</small></div><button id="closeMap">CLOSE ✕</button></div><canvas id="atlas" width="900" height="900"></canvas><div class="mapLegend"><span><i class="legendRoad"></i> STATE HIGHWAY</span><span><i class="legendWater"></i> RIVER / CANAL</span><span><i class="legendField"></i> FARMLAND</span><span><i class="legendRoad"></i> DISTRICT ROAD</span><span><i class="legendPlayer"></i> YOU</span></div><div id="routeChoices" class="routeChoices"><button data-dest="airport">AIRPORT</button><button data-dest="bazaar">OLD BAZAAR</button><button data-dest="hospital">HOSPITAL</button><button data-dest="police">POLICE HQ</button><button data-dest="garage">GARAGE</button><button data-dest="clear">CLEAR ROUTE</button></div><div class="mapBottom"><span id="mapLocation">AREA: AMRITSAR DISTRICT</span><span id="routeReadout">NO DESTINATION • NORTH ↑</span></div></div>
  <div class="panel" id="airportMsg"><strong id="airportTitle">AIRPORT</strong><p id="airportText">Welcome to Amritsar Airport.</p></div><div class="wanted-status" id="wantedStars">☆☆☆</div><div class="panel" id="districtDisplay" style="position:absolute;left:12px;top:230px;padding:7px 10px;font-size:10px;color:#bfe9ff">DISTRICT: AMRITSAR</div><div class="hint">AMRITSAR • FREE ROAM</div><div id="lookHint">DRAG ANYWHERE TO LOOK 360°</div>
- <div class="controls">
-  <div class="steer"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div>
-  <div class="pedals"><button class="control jump" id="jump">JUMP</button><button class="control sprint" data-control="sprint">RUN</button><button class="control brake" data-control="brake">BRAKE</button><button class="control gas" data-control="gas">GAS ▲</button></div>
+ <div class="controls" id="contextControls">
+  <div class="steer"><button class="control" data-control="left" aria-label="Turn left">◀</button><button class="control" data-control="right" aria-label="Turn right">▶</button></div>
+  <div class="pedals"><button class="control jump" id="jump">JUMP</button><button class="control sprint" data-control="sprint">RUN</button><button class="control brake" id="brakeControl" data-control="brake">BRAKE</button><button class="control gas" id="gasControl" data-control="gas">GAS ▲</button></div>
  </div>
  <div class="footer">Touch controls or use WASD / arrow keys</div>
 </div>
@@ -489,8 +504,27 @@ document.getElementById('wanted').onclick=()=>setWanted(wantedLevel>=3?0:wantedL
 function jump(){if(flightMode){flightPitch=Math.min(.45,flightPitch+.12);return}if(onFoot&&player.position.y<=groundY+.015){jumpVelocity=7.2}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 
+
+const contextControls=document.getElementById('contextControls'),gasControl=document.getElementById('gasControl'),brakeControl=document.getElementById('brakeControl');
+const speedPanel=document.querySelector('.speed-panel')||document.getElementById('speed')?.parentElement;
+const carnameEl=document.getElementById('carname'),healthEl=document.getElementById('healthDisplay'),nitroWrap=document.querySelector('.nitro-wrap');
+function updateContextualUI(){
+ const nearCar=onFoot&&Math.hypot(player.position.x-car.position.x,player.position.z-car.position.z)<5.5;
+ if(flightMode){interact.hidden=true;contextControls.style.display='none';return;}
+ contextControls.style.display='flex';contextControls.classList.toggle('walk-mode',onFoot);contextControls.classList.toggle('drive-mode',!onFoot);
+ gasControl.textContent=onFoot?'WALK ▲':'GAS ▲';brakeControl.textContent=onFoot?'BACK':'BRAKE';
+ document.getElementById('jump').style.display=onFoot?'block':'none';
+ document.querySelector('[data-control="sprint"]').textContent=onFoot?'RUN':'NITRO';
+ document.querySelector('[data-control="sprint"]').style.display='block';
+ interact.hidden=!(onFoot?nearCar:true);interact.textContent=onFoot?'ENTER CAR':'EXIT CAR';
+ if(carnameEl)carnameEl.textContent=onFoot?'ON FOOT':'VORTEX R9';
+ if(speedPanel)speedPanel.classList.toggle('walk-hidden',onFoot);
+ if(carnameEl)carnameEl.classList.toggle('walk-label',onFoot);
+ if(healthEl)healthEl.classList.toggle('walk-label',onFoot);
+ if(nitroWrap)nitroWrap.classList.toggle('walk-label',onFoot);
+}
 const interact=document.getElementById('interact');
-function toggleVehicle(){if(!onFoot){velocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;interact.textContent='ENTER VEHICLE';document.getElementById('carname').textContent='ON FOOT';}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>6){interact.textContent='GET CLOSER';setTimeout(()=>{if(onFoot)interact.textContent='ENTER CAR'},900);return}onFoot=false;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;interact.textContent='EXIT CAR';document.getElementById('carname').textContent='VORTEX R9';}}
+function toggleVehicle(){if(!onFoot){velocity=0;player.position.copy(car.position);player.position.x+=2.5;player.position.y=0;playerHeading=heading;player.rotation.y=playerHeading;player.visible=true;onFoot=true;}else{const dx=player.position.x-car.position.x,dz=player.position.z-car.position.z;if(Math.hypot(dx,dz)>5.5){airportNotice('VEHICLE TOO FAR','Walk closer to your car to enter it.');return}onFoot=false;player.visible=false;heading=playerHeading;car.position.set(player.position.x,0,player.position.z);velocity=0;}updateContextualUI();}
 interact.onclick=toggleVehicle;
 
 // Simple proximity-based airport check-in and boarding interaction.
@@ -628,7 +662,7 @@ function canOccupy(x,z,radius,actor){for(const b of staticBlockers){if(x+radius>
  if(actor===car){for(const n of pedestrians){if(Math.hypot(x-n.mesh.position.x,z-n.mesh.position.z)<radius+.72)return false;}for(const t of traffic){if(Math.hypot(x-t.mesh.position.x,z-t.mesh.position.z)<radius+1.15)return false;}}
  return true;}
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);const movingActor=flightMode?null:(onFoot?player:car);const beforeX=movingActor?.position.x??0,beforeZ=movingActor?.position.z??0;updateRouteReadout(onFoot?player:car);
+function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessageUntil)airportMsg.style.display='none';const dt=Math.min(clock.getDelta(),.04);updateContextualUI();const movingActor=flightMode?null:(onFoot?player:car);const beforeX=movingActor?.position.x??0,beforeZ=movingActor?.position.z??0;updateRouteReadout(onFoot?player:car);
  if(rainyWeather){const actor=onFoot?player:car;for(let i=0;i<rainCount;i++){const j=i*3;rainPositions[j]+=actor.position.x-rainPoints.position.x;rainPositions[j+1]-=34*dt;rainPositions[j+2]+=actor.position.z-rainPoints.position.z;if(rainPositions[j+1]<0){rainPositions[j]=(Math.random()-.5)*150;rainPositions[j+1]=55+Math.random()*15;rainPositions[j+2]=(Math.random()-.5)*150;}}rainPoints.position.x=actor.position.x;rainPoints.position.z=actor.position.z;rainGeometry.attributes.position.needsUpdate=true;}if(arrestCooldown>0)arrestCooldown=Math.max(0,arrestCooldown-dt);if(jailed){jailRemaining-=dt;jailTimer.textContent=Math.max(0,Math.ceil(jailRemaining)).toString();if(jailRemaining<=0)finishJail();renderer.render(scene,camera);return}const steer=(keys.left?1:0)-(keys.right?1:0);
  if(flightMode){
   if(keys.gas)flightSpeed=Math.min(85,flightSpeed+18*dt);else if(keys.brake)flightSpeed=Math.max(0,flightSpeed-24*dt);else flightSpeed=Math.max(0,flightSpeed-2*dt);
