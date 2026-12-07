@@ -485,6 +485,25 @@ function makeTraffic(color,x,z,axis,dir){
 makeTraffic(0x2879bd,-145,-64,'x',1);makeTraffic(0xe0bd36,115,64,'x',-1);
 makeTraffic(0x3b9a69,-64,145,'z',-1);makeTraffic(0xb64b45,64,-135,'z',1);
 
+// Four-way junction signals: opposing lanes share a timed green phase.
+let trafficSignalClock=0;
+const trafficSignals=[];
+function makeSignal(x,z,axis){
+ const pole=new THREE.Group();pole.position.set(x,0,z);scene.add(pole);
+ const post=box(pole,.13,3.2,.13,0,1.6,0,mat(0x35414a));
+ const housing=box(pole,.48,1.12,.3,0,3.15,0,mat(0x18232b));
+ const red=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshStandardMaterial({color:0xff2020,emissive:0x660000}));
+ const green=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshStandardMaterial({color:0x19ff78,emissive:0x005522}));
+ red.position.set(0,3.43,.17);green.position.set(0,2.88,.17);pole.add(red,green);
+ trafficSignals.push({axis,red,green});
+}
+makeSignal(-7,-70,'x');makeSignal(7,70,'x');makeSignal(-70,7,'z');makeSignal(70,-7,'z');
+function updateTrafficSignals(dt){
+ trafficSignalClock=(trafficSignalClock+dt)%16;
+ const greenAxis=trafficSignalClock<8?'x':'z';
+ for(const signal of trafficSignals){const green=signal.axis===greenAxis;signal.red.material.emissive.setHex(green?0x110000:0x990000);signal.green.material.emissive.setHex(green?0x00aa44:0x001100);signal.red.material.color.setHex(green?0x552020:0xff2020);signal.green.material.color.setHex(green?0x19ff78:0x205b3b);}
+}
+
 // Fictional in-game police pursuit system.
 let wantedLevel=0;
 const police=new THREE.Group();scene.add(police);police.visible=false;
@@ -703,7 +722,13 @@ function frame(){requestAnimationFrame(frame);if(performance.now()>airportMessag
   }}
  }
  if(engineSmoke.visible){const a=smokeGeo.attributes.position;for(let i=0;i<smokeCount;i++){const k=i*3;a.array[k+1]+=.55*dt;if(a.array[k+1]>3){a.array[k+1]=0;a.array[k]=(Math.random()-.5)*.9;a.array[k+2]=1.4+Math.random()*.4;}}a.needsUpdate=true;}
- for(const t of traffic){const p=t.mesh.position;if(t.axis==='x'){p.x+=t.dir*t.speed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}else{p.z+=t.dir*t.speed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}}
+ updateTrafficSignals(dt);
+ for(const t of traffic){const p=t.mesh.position;const greenAxis=trafficSignalClock<8?'x':'z';let moveSpeed=t.speed;
+  const crossing=t.axis==='x'?p.x:p.z,dist=t.dir>0?-crossing:crossing;
+  if(t.axis!==greenAxis&&dist>0&&dist<13)moveSpeed=Math.min(moveSpeed,Math.max(0,(dist-5)*1.45));
+  if(t.axis==='x'){p.x+=t.dir*moveSpeed*dt;if(p.x>175)p.x=-175;if(p.x< -175)p.x=175;t.mesh.rotation.y=t.dir>0?-Math.PI/2:Math.PI/2;}
+  else{p.z+=t.dir*moveSpeed*dt;if(p.z>175)p.z=-175;if(p.z< -175)p.z=175;t.mesh.rotation.y=t.dir>0?0:Math.PI;}
+ }
  if(wantedLevel>0){const target=onFoot?player:car;const dx=target.position.x-police.position.x,dz=target.position.z-police.position.z;const distance=Math.hypot(dx,dz)||1;const desiredHeading=Math.atan2(-dx,-dz);let turn=((desiredHeading-policeHeading+Math.PI*3)%(Math.PI*2))-Math.PI;policeHeading+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));police.rotation.y=policeHeading;const chaseSpeed=10+wantedLevel*4;police.position.x+=(-Math.sin(policeHeading))*chaseSpeed*dt;police.position.z+=(-Math.cos(policeHeading))*chaseSpeed*dt;if(distance<3.8)arrestPlayer();updateRoadblock();policeFlash+=dt;redBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0xff0018:0x220000);blueBeacon.material.emissive.setHex(Math.sin(policeFlash*12)>0?0x001c55:0x007bff);}
  const focus=flightMode?plane:(onFoot?player:car);const angle=flightMode?Math.PI/2+flightHeading:(onFoot?playerHeading:heading);const forward=new THREE.Vector3(-Math.sin(angle),0,-Math.cos(angle));const focusWorld=flightMode?plane.getWorldPosition(new THREE.Vector3()):focus.position;const target=focusWorld.clone().add(new THREE.Vector3(0,flightMode?2:onFoot?1.4:2,0));const orbitAngle=angle+cameraOrbit;const orbitForward=new THREE.Vector3(-Math.sin(orbitAngle),0,-Math.cos(orbitAngle));const followDistance=onFoot?[6.2,4.6,9.2][cameraMode]:[10,7.2,15][cameraMode];const followHeight=onFoot?[3.2,2.7,4.5][cameraMode]:[5.4,4.1,7.1][cameraMode];const desired=focusWorld.clone().addScaledVector(orbitForward,flightMode?-22:-followDistance).add(new THREE.Vector3(0,flightMode?8+flightAltitude*.15:followHeight+cameraPitch*8,0));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  const place=flightMode?'ABOVE PUNJAB':Math.hypot((onFoot?player:car).position.x-220,(onFoot?player:car).position.z)<65?'AMRITSAR AIRPORT':Math.hypot((onFoot?player:car).position.x+42,(onFoot?player:car).position.z+44)<38?'OLD BAZAAR':Math.hypot((onFoot?player:car).position.x-92,(onFoot?player:car).position.z+42)<42?'HOSPITAL DISTRICT':Math.hypot((onFoot?player:car).position.x+95,(onFoot?player:car).position.z-42)<42?'POLICE HQ':Math.hypot((onFoot?player:car).position.x-42,(onFoot?player:car).position.z-14)<35?'GARAGE DISTRICT':'AMRITSAR OUTSKIRTS';document.getElementById('districtDisplay').textContent='AREA: '+place;
