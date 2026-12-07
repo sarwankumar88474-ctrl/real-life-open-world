@@ -4,8 +4,8 @@ extends Node3D
 ## Coordinates are projected to local metres around Amritsar.
 
 const MAP_FILE := "res://data/amritsar.osm"
-const ORIGIN_LAT := 31.6340
-const ORIGIN_LON := 74.8723
+const ORIGIN_LAT := 31.7096 # Approximate airport-area origin
+const ORIGIN_LON := 74.7973
 const ROAD_MATERIAL := preload("res://materials/osm_road.tres")
 
 var node_positions: Dictionary = {}
@@ -13,6 +13,7 @@ var road_ways: Array = []
 var map_loaded := false
 
 func _ready() -> void:
+	_add_attribution()
 	if not FileAccess.file_exists(MAP_FILE):
 		push_warning("OSM map not found. Download the Amritsar extract and save it as data/amritsar.osm. The procedural demo city remains active.")
 		return
@@ -113,3 +114,15 @@ func _add_road_segment(parent: Node3D, a: Vector3, b: Vector3, width: float) -> 
 	instance.mesh = mesh
 	instance.material_override = ROAD_MATERIAL
 	parent.add_child(instance)
+
+
+func _add_attribution() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "MapAttribution"
+	add_child(layer)
+	var label := Label.new()
+	label.text = "Map data © OpenStreetMap contributors"
+	label.position = Vector2(12, 680)
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", Color(0.92, 0.94, 0.98, 0.9))
+	layer.add_child(label)
