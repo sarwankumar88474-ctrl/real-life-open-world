@@ -194,39 +194,30 @@ road(-165,190,7,110);
 // Decorative low-poly cloud clusters; static and inexpensive on mobile.
 const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf0f5f7,roughness:1,transparent:true,opacity:.82});
 for(let i=0;i<(lowMemoryDevice?8:16);i++){const cloud=new THREE.Group();const x=((i*83)%520)-260,z=((i*137)%520)-260,y=48+(i%4)*5;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3.5+(j%2)*1.4,8,6),cloudMaterial);puff.position.set((j-1.5)*3,(j%2)*1.2,Math.sin(j)*1.2);cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
-// Sunset Coast expansion: original palm-lined boulevard, beach and ocean edge.
-const oceanMat=new THREE.MeshStandardMaterial({color:0x087e9b,roughness:.28,metalness:.18});
-const ocean=new THREE.Mesh(new THREE.PlaneGeometry(650,105),oceanMat);ocean.rotation.x=-Math.PI/2;ocean.position.set(0,-.02,226);scene.add(ocean);
-const sandMat=mat(0xd8b987,.95);box(world,650,.18,35,0,-.01,166,sandMat);
-const palmTrunkMat=mat(0x765039),palmLeafMats=[mat(0x176b52),mat(0x23865e),mat(0x3a9a68)];
-function palm(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28*scale,.48*scale,6.5*scale,7),palmTrunkMat);trunk.position.y=3.2*scale;trunk.rotation.z=-.08;g.add(trunk);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.48*scale,5.2*scale,5),palmLeafMats[i%3]);leaf.position.set(Math.sin(i*Math.PI*2/7)*1.45*scale,6.1*scale,Math.cos(i*Math.PI*2/7)*1.45*scale);leaf.rotation.z=Math.cos(i*Math.PI*2/7)*.95;leaf.rotation.x=Math.sin(i*Math.PI*2/7)*.95;g.add(leaf);}return g;}
-for(let x=-300;x<=300;x+=24){palm(x,151,1.05+(Math.abs(x/24)%3)*.08);palm(x,181,.82);}
-const neonSign=(label,x,y,z,color)=>{const sp=signSprite(label,color);sp.scale.set(25,6,1);sp.position.set(x,y,z);scene.add(sp);return sp};
-neonSign('SUNSET BEACH',0,12,145,'#ff8bd4');neonSign('OCEAN DRIVE',-95,16,145,'#75edff');neonSign('PALM CITY',105,15,145,'#ffd36e');
-// Neon-lit promenade and retro pastel low-rise hotels.
-for(let i=-3;i<=3;i++){
- const x=i*42,h=13+(Math.abs(i)%3)*3,facade=mat([0xe9a7ad,0x8fc9c9,0xd9a2cf,0xe8c58c][(i+3)%4],.72);
- box(world,22,h,12,x,h/2,126,facade);
- // Signature stepped Art Deco crown and vertical corner fins.
- box(world,23,.65,13,x,h+.25,126,mat(0x49334f));box(world,17,.7,10,x,h+.9,126,mat(0xf0c59b));
- box(world,11,.8,7,x,h+1.6,126,mat(0x49334f));
- for(const side of [-1,1])box(world,.55,h+.8,.5,x+side*10.3,(h+.8)/2,119.55,mat(0xffd2a3,.5,.25));
- // Repeated dark windows, projecting balconies and glowing rails.
- for(let f=1;f<Math.floor(h/3);f++){
-  box(world,19,.12,.9,x,f*2.8,119.25,mat(0xf6c7ad,.45,.15));
-  for(let w=-1;w<=1;w++){
-   box(world,2.4,1.45,.12,x+w*6,f*2.8,119.65,mat(0x15364e,.22,.28));
-   box(world,2.7,.12,1.0,x+w*6,f*2.8-.72,119.1,mat(0xf3b8b7,.4,.2));
-   box(world,2.7,.08,.08,x+w*6,f*2.8-.25,118.6,mat(0xff8acb,.3,.3));
-  }
+// PUNJAB COUNTRYSIDE BELT: mustard and wheat fields, village tracks and farm infrastructure.
+const cropGreen=mat(0x7d963d),cropGold=mat(0xb5a34a),earthMat=mat(0x90764d),treeBark=mat(0x69513a),treeLeaf=mat(0x376b3f);
+for(let field=0;field<7;field++){
+ const x=-270+field*82,z=235+(field%2)*18,w=68,d=78;
+ box(world,w,.12,d,x,-.02,z,field%2?cropGold:cropGreen);
+ for(let row=0;row<9;row++){
+  const cropLine=box(world,w-.8,.16,.32,x,.16,z-d/2+5+row*8,field%2?cropGreen:cropGold);
+  cropLine.rotation.y=.012;
  }
- // Ground-floor shopfronts and striped awning.
- box(world,17,2.4,.2,x,1.3,119.7,mat(0x102d43,.2,.2));
- for(let w=-1;w<=1;w++){box(world,4.5,.22,.85,x+w*5,2.65,119.0,mat(w===0?0xff78b7:0x55dff4,.35,.15));}
- const sign=neonSign(i%2?'OCEAN HOTEL':'SUNSET MOTEL',x,h+4,118.9,i%2?'#75edff':'#ff8bd4');sign.scale.set(25,6.25,1);
+ box(world,w+.4,.16,.65,x,.05,z-d/2,earthMat);
 }
-// A few trees along the outskirts.
-for(let i=0;i<(lowMemoryDevice?32:65);i++){const x=((i*37)%300)-150,z=((i*61)%300)-150;if(Math.abs(x%64)<12||Math.abs(z%64)<12)continue;const trunk=box(world,.55,2.5,.55,x,1.25,z,mat(0x60452d));const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,7,6),mat(0x376b42));crown.position.set(x,3.4,z);world.add(crown)}
+function punjabTree(x,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*scale,.38*scale,3.8*scale,7),treeBark);trunk.position.y=1.9*scale;g.add(trunk);
+ for(let q=0;q<5;q++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45*scale,8,7),treeLeaf);crown.position.set(Math.sin(q*1.25)*.85*scale,3.7*scale+Math.cos(q)*.25*scale,Math.cos(q*1.25)*.85*scale);g.add(crown);}
+}
+for(let x=-290;x<=290;x+=42){punjabTree(x,188,.8+(x%3)*.04);punjabTree(x,294,.9);}
+road(0,175,620,9);road(0,286,620,8);
+road(-280,230,8,110);road(-115,230,8,110);road(55,230,8,110);road(225,230,8,110);
+// A simple irrigation pump and water tank beside the farm track.
+const pumpMat=mat(0x758b94,.45,.4),pumpHouse=box(world,5,3.2,5,-212,1.6,252,mat(0xd3c6a7));box(world,5.3,.25,5.3,-212,3.25,252,earthMat);
+const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,4,10),pumpMat);tank.position.set(-202,2,252);world.add(tank);
+const tankTop=new THREE.Mesh(new THREE.ConeGeometry(1.6,.65,10),mat(0x9aa8a9));tankTop.position.set(-202,4.3,252);world.add(tankTop);
+const villageSign=signSprite('PUNJAB FARM BELT','#f3d78a');villageSign.scale.set(28,6,1);villageSign.position.set(-40,13,194);world.add(villageSign);
 // AMRITSAR AIRPORT-inspired starter hub (fictional, low-poly placeholder).
 const airport=new THREE.Group();scene.add(airport);airport.position.set(220,0,0);
 const apronMat=mat(0x626c70),terminalMat=mat(0xd9d7cb),terminalGlass=mat(0x31566a,.25,.25),roofMat=mat(0x65727b),runwayMat=mat(0x30363b),markMat=mat(0xf2f0df);
