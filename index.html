@@ -530,7 +530,7 @@ const routeDestinations={airport:{name:'AIRPORT',x:220,z:0},bazaar:{name:'OLD BA
 let activeDestination=null;
 function chooseDestination(id){activeDestination=id==='clear'?null:routeDestinations[id]||null;document.querySelectorAll('#routeChoices button').forEach(b=>b.classList.toggle('active',b.dataset.dest===id&&id!=='clear'));const actor=onFoot?player:car;updateRouteReadout(actor);updateAtlas();drawAtlas(atlasCtx,atlas.width,atlas.height,actor.position.x,actor.position.z,false);}
 document.querySelectorAll('#routeChoices button').forEach(b=>b.addEventListener('click',()=>chooseDestination(b.dataset.dest)));
-function updateRouteReadout(actor){const el=document.getElementById('routeReadout');if(!el)return;if(!activeDestination){el.textContent='NO DESTINATION • NORTH ↑';return;}const d=Math.hypot(activeDestination.x-actor.position.x,activeDestination.z-actor.position.z);el.textContent=activeDestination.name+' • '+Math.round(d)+' m';if(d<9)el.textContent=activeDestination.name+' • ARRIVED';}
+function updateRouteReadout(actor){const el=document.getElementById('routeReadout');if(!el)return;if(!activeDestination){el.textContent='NO DESTINATION • NORTH ↑';return;}const d=Math.hypot(activeDestination.x-actor.position.x,activeDestination.z-actor.position.z);el.textContent=activeDestination.name+' • '+Math.round(d)+' UNITS';if(d<9)el.textContent=activeDestination.name+' • ARRIVED';}
 function drawAtlas(ctx,w,h,playerX,playerZ,mini=false){
  const scale=w/640,px=x=>(x+320)*scale,py=z=>(z+320)*scale;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#29443a';ctx.fillRect(0,0,w,h);
