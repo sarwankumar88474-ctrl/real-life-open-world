@@ -17,6 +17,10 @@ var info: Label
 var car_label: Label
 var city_root: Node3D
 var car_root: Node3D
+var sun_light: DirectionalLight3D
+var quality_levels := ["LOW", "MEDIUM", "HIGH", "ULTRA"]
+var quality_index := 0
+var quality_button: Button
 
 func _ready() -> void:
 	_setup_input()
@@ -24,6 +28,7 @@ func _ready() -> void:
 	_build_player_car()
 	_build_camera()
 	_build_hud()
+	_apply_quality()
 	_build_opponents()
 	_update_car_label()
 
@@ -112,7 +117,8 @@ func _build_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48,-25,0)
 	sun.light_energy = 1.25
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
+	sun_light = sun
 	add_child(sun)
 
 func _make_car(parent: Node3D, index: int, scale_factor := 1.0) -> Node3D:
@@ -216,6 +222,15 @@ func _build_hud() -> void:
 	next_button.add_theme_font_size_override("font_size",16)
 	next_button.pressed.connect(_next_car)
 	layer.add_child(next_button)
+	quality_button = Button.new()
+	quality_button.text = "GRAPHICS: LOW"
+	quality_button.position = Vector2(-178, 70)
+	quality_button.size = Vector2(158, 42)
+	quality_button.anchor_left = 1
+	quality_button.anchor_right = 1
+	quality_button.add_theme_font_size_override("font_size", 14)
+	quality_button.pressed.connect(_cycle_quality)
+	layer.add_child(quality_button)
 	var help := Label.new()
 	help.text = "WASD / ARROWS to drive  •  SPACE handbrake"
 	help.position = Vector2(18,176)
@@ -252,6 +267,35 @@ func _next_car() -> void:
 func _update_car_label() -> void:
 	if car_label:
 		car_label.text = "GARAGE / "+CAR_NAMES[selected_car]+"  •  "+str(selected_car+1)+"/5"
+
+func _cycle_quality() -> void:
+	quality_index = (quality_index + 1) % quality_levels.size()
+	_apply_quality()
+
+func _apply_quality() -> void:
+	var level: String = quality_levels[quality_index]
+	var viewport := get_viewport()
+	match level:
+		"LOW":
+			viewport.scaling_3d_scale = 0.65
+			if sun_light:
+				sun_light.shadow_enabled = false
+		"MEDIUM":
+			viewport.scaling_3d_scale = 0.8
+			if sun_light:
+				sun_light.shadow_enabled = false
+		"HIGH":
+			viewport.scaling_3d_scale = 1.0
+			if sun_light:
+				sun_light.shadow_enabled = true
+		"ULTRA":
+			viewport.scaling_3d_scale = 1.0
+			if sun_light:
+				sun_light.shadow_enabled = true
+	if quality_button:
+		quality_button.text = "GRAPHICS: " + level
+	print("Graphics preset selected: ", level)
+
 
 func _process(delta: float) -> void:
 	if car == null:
