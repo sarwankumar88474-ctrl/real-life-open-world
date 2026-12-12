@@ -417,6 +417,7 @@ addEventListener('blur',releaseControls);document.addEventListener('visibilitych
 document.querySelectorAll('[data-control]:not([data-control="sprint"])').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();keys[k]=true;el.setPointerCapture?.(e.pointerId)};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)});
 // RUN is a reliable tap-to-toggle sprint. On foot it moves the character forward; while driving it arms nitro for GAS.
 
+const hornControl=document.getElementById('hornControl');
 let hornContext=null;
 hornControl.addEventListener('pointerdown',e=>{e.preventDefault();try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;hornContext=hornContext||new AC();if(hornContext.state==='suspended')hornContext.resume();const now=hornContext.currentTime;for(const hz of [390,490]){const osc=hornContext.createOscillator(),gain=hornContext.createGain();osc.type='sawtooth';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.34);osc.connect(gain);gain.connect(hornContext.destination);osc.start(now);osc.stop(now+.36);}}catch(e){}});
 
@@ -537,7 +538,7 @@ function jump(){if(flightMode){flightPitch=Math.min(.45,flightPitch+.12);return}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 
 
-const contextControls=document.getElementById('contextControls'),gasControl=document.getElementById('gasControl'),brakeControl=document.getElementById('brakeControl'),handbrakeControl=document.getElementById('handbrakeControl'),hornControl=document.getElementById('hornControl');
+const contextControls=document.getElementById('contextControls'),gasControl=document.getElementById('gasControl'),brakeControl=document.getElementById('brakeControl'),handbrakeControl=document.getElementById('handbrakeControl');
 const speedPanel=document.querySelector('.speed-panel')||document.getElementById('speed')?.parentElement;
 const carnameEl=document.getElementById('carname'),healthEl=document.getElementById('healthDisplay'),nitroWrap=document.querySelector('.nitro-wrap');
 function updateContextualUI(){
